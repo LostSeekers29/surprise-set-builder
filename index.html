@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whatnot Surprise Set Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: desktop console. Sticky header with spot ticker + tabs. Builder = line sheet beside a sticky analytics rail; Library and Inventory = full-width sheets. */
+:root{
+  --bg:#0d1418;--panel:#141e24;--panel-2:#1a262e;--line:#263640;--fg:#e8eef0;--muted:#8fa3ab;
+  --accent:#e2b04a;--accent-ink:#1b1405;--accent-soft:rgba(226,176,74,.14);
+  --silver:#c9d3d8;--gold:#e2b04a;--blue:#4ea1ff;--purple:#b48cf2;--green:#4cc38a;--red:#ef6b5e;
+  --good:#4cc38a;--bad:#ef6b5e;--warn:#f28c3c;--good-soft:rgba(76,195,138,.14);--bad-soft:rgba(239,107,94,.14);--warn-soft:rgba(242,140,60,.14);
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1500px;margin:0 auto;padding-inline:20px}
+.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:9px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font-family:var(--f-display);font-size:22px;letter-spacing:.04em;text-transform:uppercase;line-height:1}
+.brand small{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.tabs{display:flex;gap:4px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tab{border:0;background:none;padding:7px 14px;border-radius:7px;cursor:pointer;font-weight:600;color:var(--muted);font-size:13px}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.spacer{flex:1}
+.ticker{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tk{display:flex;align-items:baseline;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);font-size:12px}
+.tk b{font-family:var(--f-mono);font-size:13px}
+.tk .sym{font-weight:700;letter-spacing:.05em}
+.tk.ag .sym{color:var(--silver)}.tk.au .sym{color:var(--gold)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill.ok .dot{background:var(--good)}.pill.warn .dot{background:var(--warn)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel-2);padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,.icon-btn:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad)}.btn.ghost{background:none}.btn.sm{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.icon-btn{border:0;background:none;color:var(--muted);cursor:pointer;padding:5px;border-radius:6px;line-height:0}
+.icon-btn:hover{color:var(--fg);background:var(--panel-2)}
+main{padding-block:18px 70px}
+h2{font-family:var(--f-display);font-size:20px;letter-spacing:.04em;text-transform:uppercase;margin:0}
+h3{margin:0}
+.eyebrow,.lbl,.field label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.card-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--line)}
+.card-b{padding:14px 16px}
+.hint{font-size:12px;color:var(--muted)}
+.in{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.money{position:relative}.money::before{content:"$";position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-family:var(--f-mono);font-size:13px}.money .in{padding-left:22px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.03em;white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}.chip.bad{background:var(--bad-soft);color:var(--bad)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.gold{background:var(--accent-soft);color:var(--accent)}.chip.mute{background:var(--panel-2);color:var(--muted);border:1px solid var(--line)}
+
+/* builder */
+.build{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.rail{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 90px);overflow:auto;padding-bottom:4px}
+.sheet-wrap{overflow-x:auto}
+table.sheet{width:100%;border-collapse:collapse}
+.sheet th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none;background:var(--panel)}
+.sheet th.sortable{cursor:pointer}.sheet th.sortable:hover{color:var(--fg)}
+.sheet th.r,.sheet td.r{text-align:right}
+.sheet td{padding:4px 7px;border-bottom:1px solid var(--line);vertical-align:middle}
+.sheet tbody tr:hover td{background:color-mix(in srgb,var(--panel-2) 60%,transparent)}
+.sheet tfoot td{font-weight:700;border-top:1px solid var(--line);border-bottom:0;padding:9px 7px}
+.cell{background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 7px;width:100%;min-width:0}
+.cell:hover{border-color:var(--line)}.cell:focus{outline:none;border-color:var(--accent);background:var(--panel-2)}
+.cell.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+select.cell{cursor:pointer;padding-right:4px}
+.cell[readonly]{color:var(--muted);cursor:default}
+select.tier{appearance:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;background:var(--panel-2)}
+select.tier[data-t="chase"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+select.tier[data-t="hit"]{color:var(--bad)}select.tier[data-t="mid"]{color:var(--good)}select.tier[data-t="base"]{color:var(--muted)}
+.rowwarn td{background:var(--bad-soft)!important}
+.linked{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.sheet-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line)}
+.verdict{padding:16px}
+.verdict .big{font-family:var(--f-display);font-size:46px;line-height:1;font-weight:700}
+.verdict.good .big{color:var(--good)}.verdict.bad .big{color:var(--bad)}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.m{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-width:0}
+.m b{display:block;font-family:var(--f-display);font-size:24px;line-height:1.1}
+.m span{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.m small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.m.good b{color:var(--good)}.m.bad b{color:var(--bad)}.m.warn b{color:var(--warn)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.kv .sum{border-top:1px solid var(--line);padding-top:6px;font-weight:700;color:var(--fg)}
+.ladder{width:100%;border-collapse:collapse;font-size:12.5px}
+.ladder th{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:right;padding:4px 6px;font-weight:600}
+.ladder th:first-child,.ladder td:first-child{text-align:left}
+.ladder td{text-align:right;padding:5px 6px;border-top:1px solid var(--line);font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.ladder tr.click{cursor:pointer}.ladder tr.click:hover td{background:var(--panel-2)}
+.ladder tr.cur td{color:var(--accent);font-weight:700}
+.ladder tr.sweet td:first-child::after{content:" ★";color:var(--good)}
+.tips{display:flex;flex-direction:column;gap:8px}
+.tip{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;font-size:13px;padding:10px 12px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line)}
+.tip p{margin:0;min-width:0}.tip.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.tip.good{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.chart svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.dist{display:flex;height:16px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.dist i{display:block;height:100%}
+.tagin{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-height:38px}
+.tagin input{border:0;background:none;outline:none;flex:1;min-width:90px;padding:3px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 4px 2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag button{border:0;background:none;color:inherit;cursor:pointer;padding:0 4px;font-size:13px;line-height:1}
+.statusbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* builder v3 */
+.bwrap{max-width:1260px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.bhead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.btitle{font-family:var(--f-display);font-size:28px;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin:0;line-height:1}
+.bbtns{display:flex;gap:8px;flex-wrap:wrap}
+.obtn{--c:var(--muted);color:var(--c);border-color:color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.obtn:hover{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.obtn.blue{--c:var(--blue)}.obtn.gold{--c:var(--accent)}.obtn.green{--c:var(--green)}.obtn.red{--c:var(--red)}.obtn.plain{--c:var(--fg)}
+.frow{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+.stepper{display:flex;gap:6px}.stepper .money{flex:1}
+.stepper button{width:40px;border:1px solid var(--line);background:var(--panel-2);border-radius:8px;cursor:pointer;font-size:18px;font-weight:700;color:var(--muted)}
+.stepper button:hover{color:var(--fg);border-color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.kpis.six{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.kpi{--c:var(--blue);border-radius:12px;padding:18px 18px 16px;border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));background:linear-gradient(140deg,color-mix(in srgb,var(--c) 15%,var(--panel)) 0%,var(--panel) 75%);min-width:0}
+.kpi b{font-family:var(--f-display);font-size:34px;color:var(--c);display:block;line-height:1;font-weight:700;overflow-wrap:anywhere}
+.kpi span{display:block;margin-top:8px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.kpi small{display:block;margin-top:3px;color:var(--muted);font-size:11.5px}
+.kpi.blue{--c:var(--blue)}.kpi.gold{--c:var(--accent)}.kpi.green{--c:var(--green)}.kpi.red{--c:var(--red)}.kpi.purple{--c:var(--purple)}.kpi.mute{--c:var(--muted)}
+.sech{font-family:var(--f-display);font-size:20px;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);margin:8px 0 -4px}
+.board{--sq:22px;display:grid;gap:3px;grid-template-columns:repeat(auto-fill,minmax(var(--sq),1fr))}
+.sq{aspect-ratio:1/1;border-radius:3px;cursor:pointer;transition:transform .12s,opacity .12s}
+.sq.chase{box-shadow:inset 0 0 0 2px rgba(255,248,230,.75)}
+.board.focus .sq{opacity:.16}.board.focus .sq.on{opacity:1;transform:scale(1.12)}
+.boardtip{margin-top:10px;min-height:18px}
+.sheet tr.hl td{background:var(--accent-soft)!important}
+.swatch{width:24px;height:24px;border-radius:6px;border:2px solid var(--line);padding:0;cursor:pointer;background:none;overflow:hidden;display:block}
+.swatch::-webkit-color-swatch-wrapper{padding:0}.swatch::-webkit-color-swatch{border:0;border-radius:3px}
+.sstep{display:flex;align-items:center;gap:3px;justify-content:flex-end}
+.sstep button{width:24px;height:28px;border:1px solid var(--line);background:var(--panel-2);border-radius:6px;cursor:pointer;color:var(--muted);font-weight:700;line-height:1;padding:0}
+.sstep button:hover{color:var(--fg);border-color:var(--muted)}
+.sstep input{width:56px}
+.prob{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.prob i{width:58px;height:6px;background:var(--line);border-radius:3px;overflow:hidden;display:block}
+.prob i b{display:block;height:100%}
+.ev{color:var(--accent)}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;align-items:start}
+.bulk-off .bcol{display:none}
+@media (max-width:820px){.frow{grid-template-columns:1fr}}
+/* library + inventory */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar .in{width:auto}
+.toolbar .search{flex:1 1 240px}
+.lib td{padding:7px}
+.lib .nm{font-weight:600;cursor:pointer}.lib .nm:hover{color:var(--accent)}
+.star{border:0;background:none;cursor:pointer;font-size:16px;color:var(--line);padding:2px}.star.on{color:var(--accent)}
+.starters{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.scard{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.scard .meta{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.summary-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;align-items:start}
+dialog{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:14px;padding:0;max-width:min(620px,calc(100vw - 32px));width:100%;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(5,10,12,.6)}
+dialog .card-b{display:flex;flex-direction:column;gap:12px}
+dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+textarea.in{min-height:240px;font-family:var(--f-mono);font-size:12.5px;resize:vertical}
+.picklist{max-height:360px;overflow:auto;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.pick:hover,.pick:focus{background:var(--panel-2);outline:none}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:50;display:flex;gap:10px;align-items:center}
+.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast button{border:0;background:none;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline}
+@media (max-width:1150px){.build{grid-template-columns:minmax(0,1fr)}.rail{position:static;max-height:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M4 26 L9 14 H25 L30 26 Z" fill="var(--accent)"/><path d="M10 13 L13 6 H21 L24 13 Z" fill="var(--silver)"/></svg>
+      <div><b>Surprise Set Builder</b><small>For Whatnot · bullion first</small></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-view="builder">Builder</button>
+      <button class="tab" role="tab" data-view="library">Library</button>
+      <button class="tab" role="tab" data-view="inventory">Inventory</button>
+      <button class="tab" role="tab" data-view="settings">Settings</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="ticker" id="ticker"></div>
+    <span class="pill" id="savePill"><span class="dot"></span><span id="saveText">Loading…</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+<!-- BUILDER -->
+<section class="view" id="view-builder">
+ <div class="bwrap">
+  <div class="bhead">
+    <div><h1 class="btitle">Wheel Builder</h1><div class="hint" id="gameSaved" style="margin-top:6px"></div></div>
+    <div class="bbtns">
+      <button class="btn obtn blue" id="btnAddLine">+ Add Prize</button>
+      <button class="btn obtn gold" id="btnFromInv">+ From Inventory</button>
+      <button class="btn obtn green" id="btnListing">Copy for Whatnot</button>
+      <button class="btn obtn plain" id="btnDup">Duplicate</button>
+      <button class="btn obtn blue" id="btnNewGame">New</button>
+      <button class="btn obtn red" id="btnRevert" title="Undo every change since you opened this game">Revert</button>
+    </div>
+  </div>
+
+  <div class="frow">
+    <div class="field"><label for="gName">Game name</label><input class="in" id="gName" maxlength="90"></div>
+    <div class="field"><label for="gStatus">Game status</label>
+      <select class="in" id="gStatus"><option value="draft">Draft</option><option value="ready">Ready for show</option><option value="ran">Ran</option></select></div>
+    <div class="field"><label for="gPrice">Per Spin Price</label>
+      <div class="stepper"><button id="pMinus" aria-label="Lower per spin price">−</button><div class="money"><input class="in num" id="gPrice" type="number" min="0" step="0.5"></div><button id="pPlus" aria-label="Raise per spin price">+</button></div></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi blue"><b class="num" id="kSpots">0</b><span>Total spots</span><small id="kSpotsSub"></small></div>
+    <div class="kpi gold"><b class="num" id="kCost">$0</b><span>Your total cost</span><small id="kCostSub"></small></div>
+    <div class="kpi green"><b class="num" id="kPrice">$0</b><span>Per spin price</span><small id="kPriceSub"></small></div>
+    <div class="kpi purple"><b class="num" id="kEdge">0%</b><span>House edge</span><small id="kEdgeSub"></small></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2 style="font-size:16px">The board</h2><span class="hint" id="boardHint"></span><span class="spacer"></span><div class="legend" id="boardLegend" style="margin:0"></div></div>
+    <div class="card-b"><div class="board" id="board"></div><div class="boardtip hint" id="boardTip"></div></div>
+  </div>
+
+  <div class="card" id="sheetCard">
+    <div class="card-h"><h2 style="font-size:16px">Prizes</h2><span class="hint" id="lineCount"></span><span class="spacer"></span>
+      <label class="hint" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="showBullion" checked style="accent-color:var(--accent)"> Bullion columns</label></div>
+    <div class="sheet-wrap">
+      <table class="sheet" style="min-width:980px">
+        <thead><tr>
+          <th style="width:36px"></th>
+          <th class="sortable" data-sort="name">Prize name</th>
+          <th class="sortable" data-sort="tier" style="width:92px">Tier</th>
+          <th class="sortable r" data-sort="cost" style="width:100px">Your cost</th>
+          <th class="sortable r" data-sort="value" style="width:104px" title="What a buyer would pay. You set it; spot never changes it.">Market value</th>
+          <th class="sortable r" data-sort="spots" style="width:126px">Spots</th>
+          <th class="r" style="width:118px">Probability</th>
+          <th class="r" style="width:92px" title="Your cost × probability: what this prize costs you per spin on average">Cost / spin</th>
+          <th class="bcol" style="width:96px">Metal</th>
+          <th class="r bcol" style="width:84px" title="Fine troy ounces in one unit">Fine oz</th>
+          <th class="r bcol" style="width:82px" title="Metal content at live spot, for reference only">Melt</th>
+          <th class="r" style="width:74px" title="Free units in inventory">Stock</th>
+          <th style="width:64px"></th>
+        </tr></thead>
+        <tbody id="lines"></tbody>
+      </table>
+    </div>
+    <div class="sheet-foot">
+      <div class="hint" id="lineTotals"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label class="lbl" for="fillTo">Fill to</label>
+        <input class="in num" id="fillTo" type="number" min="1" style="width:84px" placeholder="75">
+        <span class="hint">spots with</span>
+        <select class="in" id="fillWith" style="width:auto;max-width:200px"></select>
+        <button class="btn" id="btnFill">Fill</button>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sech">Profitability analysis</h2>
+  <div class="kpis six">
+    <div class="kpi blue"><b class="num" id="kRev">$0</b><span>Revenue / sell-out</span></div>
+    <div class="kpi gold"><b class="num" id="kCost2">$0</b><span>Your cost / sell-out</span></div>
+    <div class="kpi mute"><b class="num" id="kFees">$0</b><span>Fees + supplies</span></div>
+    <div class="kpi green" id="kNetBox"><b class="num" id="kNet">$0</b><span>Profit / sell-out</span></div>
+    <div class="kpi purple"><b class="num" id="kMargin">0%</b><span>Margin %</span><small id="kMarginSub"></small></div>
+    <div class="kpi blue"><b class="num" id="kRtp">0%</b><span>Buyer return</span><small id="kRtpSub"></small></div>
+  </div>
+
+  <div class="agrid">
+    <div class="card"><div class="card-h"><h2 style="font-size:16px">Dial it in</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label for="gTarget">Target margin <b class="num" id="gTargetOut"></b></label><input id="gTarget" type="range" min="0" max="50" step="1" style="accent-color:var(--accent)"></div>
+      <div class="field"><label for="gFloor">Buyer return floor <b class="num" id="gFloorOut"></b></label><input id="gFloor" type="range" min="40" max="110" step="1" style="accent-color:var(--blue)"><span class="hint">The least market value buyers should get back per $1 spent. Keeps games feeling fair.</span></div>
+      <div class="field"><span class="lbl">Tags</span><div class="tagin" id="tagBox"><input id="tagInput" placeholder="Add tag + Enter" list="tagList"></div><datalist id="tagList"></datalist></div>
+      <div class="field"><label for="gNotes">Notes</label><input class="in" id="gNotes" maxlength="300" placeholder="Hype lines, when to run it…"></div>
+    </div></div>
+    <div class="card"><div class="card-h"><h2 style="font-size:16px">Recommendations</h2></div><div class="card-b tips" id="tips"></div></div>
+    <div class="card"><div class="card-h"><h2 style="font-size:16px">Price ladder</h2><span class="spacer"></span><span class="hint">Click a row to use it</span></div><div class="card-b" id="ladder"></div></div>
+    <div class="card"><div class="card-h"><h2 style="font-size:16px">Game analytics</h2></div><div class="card-b"><div class="metrics" id="metrics"></div></div></div>
+    <div class="card"><div class="card-h"><h2 style="font-size:16px">Profit as spots sell</h2></div><div class="card-b chart" id="chart"></div></div>
+    <div class="card"><div class="card-h"><h2 style="font-size:16px">Value spread &amp; breakdown</h2></div><div class="card-b" style="display:flex;flex-direction:column;gap:14px"><div id="spread"></div><dl class="kv" id="breakdown"></dl></div></div>
+    <div class="card"><div class="card-h"><h2 style="font-size:16px">Show day</h2></div><div class="card-b" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn primary" id="btnRun">Mark as ran &amp; take items out of inventory</button>
+      <button class="btn" id="btnUnrun" hidden>Undo run (put items back)</button>
+      <span class="hint" id="runHint"></span></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- LIBRARY -->
+<section class="view" id="view-library" hidden>
+  <div class="toolbar">
+    <input class="in search" id="libSearch" placeholder="Search games, tags, prizes…">
+    <select class="in" id="libTag"><option value="">All tags</option></select>
+    <select class="in" id="libStatus"><option value="">Any status</option><option value="draft">Draft</option><option value="ready">Ready</option><option value="ran">Ran</option><option value="star">Starred</option></select>
+    <select class="in" id="libSort"><option value="updated">Recently edited</option><option value="name">Name</option><option value="margin">Highest margin</option><option value="net">Highest profit</option><option value="spots">Most spots</option><option value="edge">House edge</option></select>
+    <button class="btn primary" id="libNew">+ New game</button>
+  </div>
+  <div class="card">
+    <div class="sheet-wrap">
+      <table class="sheet lib" style="min-width:980px">
+        <thead><tr>
+          <th style="width:34px"><input type="checkbox" id="libAll" aria-label="Select all"></th>
+          <th style="width:34px"></th>
+          <th>Game</th><th class="r">Spots</th><th class="r">Price</th><th class="r">Profit</th><th class="r">Margin</th><th class="r">House edge</th><th>Status</th><th>Edited</th><th style="width:170px"></th>
+        </tr></thead>
+        <tbody id="libRows"></tbody>
+      </table>
+    </div>
+    <div class="sheet-foot">
+      <span class="hint" id="libCount"></span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="libExportSel" disabled>Export selected</button>
+        <button class="btn danger" id="libDeleteSel" disabled>Delete selected</button>
+        <label class="btn" for="libImport" style="cursor:pointer">Import games</label><input type="file" id="libImport" accept=".json" hidden>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:baseline;gap:12px;margin:26px 0 12px;flex-wrap:wrap"><h2>Starter games</h2><span class="hint">Built from today's spot price with typical dealer premiums. Use one as a starting point, then put in your real costs.</span></div>
+  <div class="starters" id="starters"></div>
+</section>
+
+<!-- INVENTORY -->
+<section class="view" id="view-inventory" hidden>
+  <div class="summary-row" id="invSummary"></div>
+  <div class="toolbar">
+    <input class="in search" id="invSearch" placeholder="Search inventory…">
+    <select class="in" id="invCat"><option value="">All categories</option></select>
+    <button class="btn primary" id="invAdd">+ Add item</button>
+    <button class="btn" id="invCsvOut">Export CSV</button>
+    <label class="btn" for="invCsvIn" style="cursor:pointer">Import CSV</label><input type="file" id="invCsvIn" accept=".csv,text/csv" hidden>
+    <button class="btn ghost" id="invBlank">Blank sheet (CSV)</button>
+  </div>
+  <div class="card">
+    <div class="sheet-wrap">
+      <table class="sheet" style="min-width:1400px">
+        <thead><tr>
+          <th class="sortable" data-isort="name">Item</th>
+          <th class="sortable" data-isort="category" style="width:118px">Category</th>
+          <th style="width:96px">Metal</th>
+          <th class="r" style="width:86px">Fine oz</th>
+          <th class="sortable r" data-isort="qty" style="width:74px">Qty</th>
+          <th class="sortable r" data-isort="cost" style="width:96px">Cost each</th>
+          <th class="sortable r" data-isort="value" style="width:110px" title="What a buyer would pay. You set this; spot never changes it.">Market value each</th>
+          <th class="r" style="width:86px" title="Metal content at live spot, for reference">Melt each</th>
+          <th class="r" style="width:82px" title="Spots in games marked Ready">In games</th>
+          <th class="r" style="width:76px">Free</th>
+          <th style="width:130px">Source / date</th>
+          <th>Notes</th>
+          <th style="width:40px"></th>
+        </tr></thead>
+        <tbody id="invRows"></tbody>
+        <tfoot><tr id="invFoot"></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="view-settings" hidden>
+  <div class="settings">
+    <div class="card">
+      <div class="card-h"><h2>Whatnot fees &amp; costs</h2></div>
+      <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+        <div class="field"><label for="sComm">Whatnot commission % <span style="text-transform:none;letter-spacing:0;font-weight:500">(item price only, not shipping)</span></label><input class="in num" id="sComm" type="number" step="0.05" min="0" style="max-width:140px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="commChips"></div>
+          <span class="hint">Coins &amp; Money is 4% at base and drops as your 4-week sales grow. Pick your tier (Seller Hub shows it), or type a custom rate.</span></div>
+        <div class="fields">
+          <div class="field"><label for="sProc">Payment processing %</label><input class="in num" id="sProc" type="number" step="0.1" min="0"></div>
+          <div class="field"><label for="sFlat">Processing per order</label><div class="money"><input class="in num" id="sFlat" type="number" step="0.05" min="0"></div></div>
+          <div class="field"><label for="sSup">Supplies per spot</label><div class="money"><input class="in num" id="sSup" type="number" step="0.05" min="0"></div></div>
+          <div class="field"><label for="sShip">Shipping you cover per spot</label><div class="money"><input class="in num" id="sShip" type="number" step="0.05" min="0"></div></div>
+        </div>
+        <div class="tip" style="display:block"><b>How fees are counted on every spin</b>
+          <ul style="margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px;display:flex;flex-direction:column;gap:3px">
+            <li><b style="color:var(--fg)">Commission</b>: your % of the Per Spin Price.</li>
+            <li><b style="color:var(--fg)">Processing</b>: 2.9% of the Per Spin Price + $0.30 per order (each spin is an order).</li>
+            <li><b style="color:var(--fg)">Shipping</b>: the buyer pays it on Whatnot, so it isn't a cost to you. Whatnot does take 2.9% processing on the shipping the buyer pays, which is about 15¢ per buyer per show, so the app leaves it out. If you run free or discounted shipping, put what you eat per spot in "Shipping you cover".</li>
+            <li><b style="color:var(--fg)">Supplies</b>: flips, capsules, toploaders, mailers and tape, per spot.</li>
+          </ul>
+          <p class="hint" style="margin:8px 0 0" id="feeExample"></p></div>
+        <div class="fields" style="margin-top:8px">
+          <div class="field"><label for="sTarget">Default target margin %</label><input class="in num" id="sTarget" type="number" min="0" max="80"></div>
+          <div class="field"><label for="sFloor">Default buyer return floor %</label><input class="in num" id="sFloor" type="number" min="0" max="150"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Spot prices</h2><span class="spacer"></span><button class="btn" id="spotRefresh">Refresh now</button></div>
+      <div class="card-b">
+        <div class="fields">
+          <div class="field"><label for="spAg">Silver $/oz</label><div class="money"><input class="in num" id="spAg" type="number" step="0.01"></div></div>
+          <div class="field"><label for="spAu">Gold $/oz</label><div class="money"><input class="in num" id="spAu" type="number" step="1"></div></div>
+          <div class="field"><label for="spPt">Platinum $/oz</label><div class="money"><input class="in num" id="spPt" type="number" step="1"></div></div>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" id="spAuto" style="accent-color:var(--accent)"> Refresh spot automatically when the app opens and every 10 minutes</label>
+        <p class="hint" id="spotInfo"></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Your data</h2></div>
+      <div class="card-b" style="display:flex;flex-direction:column;gap:12px">
+        <p style="margin:0">Everything saves in this browser as you work. Link a data file in your OneDrive folder too, so a copy lives on disk and syncs.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" id="fileLink">Link data file</button>
+          <button class="btn" id="fileReconnect" hidden>Reconnect data file</button>
+          <button class="btn" id="fileOpen">Open a data file</button>
+        </div>
+        <p class="hint" id="fileInfo"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:12px">
+          <button class="btn" id="backupOut">Download full backup</button>
+          <label class="btn" for="backupIn" style="cursor:pointer">Restore from backup</label><input type="file" id="backupIn" accept=".json" hidden>
+        </div>
+        <p class="hint" id="countsInfo"></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><div class="card-h"><h2 id="dlgTitle" style="font-size:18px"></h2></div><div class="card-b"><div id="dlgBody" style="display:flex;flex-direction:column;gap:10px"></div><div class="acts" id="dlgActs"></div></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
+
+<script>
+(() => {
+'use strict';
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const rid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const int=v=>Math.max(0,Math.floor(num(v)));
+const F$=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const F$0=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const money=v=>F$.format(isFinite(v)?v:0);
+const money0=v=>F$0.format(isFinite(v)?v:0);
+const sMoney=v=>(v<0?'−':'')+money(Math.abs(v));
+const pct=(v,d=1)=>{if(!isFinite(v))return'—';const s=(v*100).toFixed(d);return(/^-0(\.0+)?$/.test(s)?s.slice(1):s)+'%'};
+const ozf=v=>(+v).toFixed(v>=10?1:v>=1?2:3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function h(tag,attrs,...kids){const el=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==='class')el.className=v;else if(k==='text')el.textContent=v;else if(k.startsWith('on'))el.addEventListener(k.slice(2),v);else if(k==='style')el.style.cssText=v;else if(k==='value')el.value=v;else el.setAttribute(k,v===true?'':v)}for(const c of kids.flat()){if(c==null||c===false)continue;el.append(c.nodeType?c:document.createTextNode(String(c)))}return el}
+function icon(n){const ns='http://www.w3.org/2000/svg';const s=document.createElementNS(ns,'svg');for(const[k,v]of Object.entries({width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}))s.setAttribute(k,v);const p=document.createElementNS(ns,'path');p.setAttribute('d',{copy:'M9 9h11v11H9zM5 15H4V4h11v1',trash:'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6',unlink:'M9 15l6-6M10 6l1-1a4 4 0 016 6l-1 1M14 18l-1 1a4 4 0 01-6-6l1-1'}[n]);s.append(p);return s}
+function download(name,text,type){
+  if(window.self!==window.top){ // hosted inside a frame that blocks downloads: offer copy instead
+    const ta=h('textarea',{class:'in',readonly:true});ta.value=text;
+    openDialog('Copy '+name,[h('p',{class:'hint',style:'margin:0'},'Downloads are blocked on this hosted link. Copy the text, paste it into Notepad (or Excel for a CSV) and save it as '+name+'.'),ta,h('button',{class:'btn',onclick:()=>{copy(text);ta.select()}},'Copy')],[['Close',null,'primary']]);return}
+  const b=new Blob([text],{type:type||'application/json'});const a=h('a',{href:URL.createObjectURL(b),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+const stamp=()=>new Date().toISOString().slice(0,10);
+
+/* ================= constants ================= */
+const TIERS=[['chase','Chase'],['hit','Hit'],['mid','Mid'],['base','Base']];
+const TR={chase:0,hit:1,mid:2,base:3};
+const METALS=[['silver','Silver'],['gold','Gold'],['platinum','Platinum'],['none','No metal']];
+const SPOTKEY={silver:'ag',gold:'au',platinum:'pt'};
+const CATS=['Silver bullion','Gold bullion','Platinum','Junk silver','Numismatic','Graded/slabbed','Supplies','Other'];
+
+/* ================= state ================= */
+const DEFAULT_STATE=()=>({version:2,settings:{fees:{commission:4,processingPct:2.9,processingFlat:0.30,supplies:0.25,shipCover:0},feesV2:true,target:22,floor:80,autoSpot:true},
+  spot:{ag:45.69,au:3661.48,pt:1550,updatedAt:0,source:'default'},spotHistory:[],games:[],inventory:[],currentId:null});
+let S=DEFAULT_STATE();
+let G=null;           // current game (reference inside S.games)
+let openedSnapshot=null;
+let libSel=new Set();
+let invSort={k:null,d:1};
+
+/* ================= storage ================= */
+const idb={db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('bullion-break-builder',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  get(k){return new Promise((res,rej)=>{const t=this.db.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>rej(t.error)})},
+  set(k,v){return new Promise((res,rej)=>{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
+let fileHandle=null,fileOk=false,saveT=null,lastSaved=0,saveErr=false;
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveNow,350);setPill('Saving…','warn')}
+async function saveNow(){
+  const json=JSON.stringify(S);
+  try{if(idb.db)await idb.set('state',json);else localStorage.setItem('bbb.state',json);saveErr=false}catch(e){saveErr=true}
+  try{localStorage.setItem('bbb.state.mirror',json)}catch(e){}
+  if(fileHandle&&fileOk){try{const w=await fileHandle.createWritable();await w.write(JSON.stringify(S,null,1));await w.close()}catch(e){fileOk=false}}
+  lastSaved=Date.now();updatePill();
+}
+function setPill(t,c){$('saveText').textContent=t;$('savePill').className='pill '+(c||'')}
+function updatePill(){
+  if(saveErr)return setPill('Could not save. Download a backup now.','warn');
+  if(fileHandle&&fileOk)return setPill('Saved · '+fileHandle.name,'ok');
+  if(fileHandle&&!fileOk)return setPill('Saved in browser · data file needs reconnecting','warn');
+  setPill('Saved in browser','ok');
+}
+const fsaOK=()=>'showSaveFilePicker' in window&&window.self===window.top;
+
+/* ================= spot prices ================= */
+async function refreshSpot(manualClick){
+  const map={ag:'XAG',au:'XAU',pt:'XPT'};let got=0;
+  await Promise.all(Object.entries(map).map(async([k,sym])=>{try{const r=await fetch('https://api.gold-api.com/price/'+sym,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&isFinite(j.price)&&j.price>0){S.spot[k]=+j.price;got++}}catch(e){}}));
+  if(got){S.spot.updatedAt=Date.now();S.spot.source='gold-api.com';
+    const H=S.spotHistory;if(!H.length||Date.now()-H[H.length-1].t>4*60000){H.push({t:Date.now(),ag:S.spot.ag,au:S.spot.au,pt:S.spot.pt});if(H.length>3000)H.splice(0,H.length-3000)}
+    saveSoon();
+    const v=cur();if(v==='builder'&&G)recalc();else if(v==='inventory')invRecalc();else if(v==='library')renderLibrary();else renderSettings();
+    if(manualClick)toast('Spot updated')}
+  else if(manualClick)toast('Could not reach the price feed. Enter spot by hand in Settings.');
+  renderTicker();
+}
+function renderTicker(){
+  const t=$('ticker');t.textContent='';
+  const age=S.spot.updatedAt?Math.round((Date.now()-S.spot.updatedAt)/60000):null;
+  const chg=k=>{const c=spotChange(k);return c==null?null:h('span',{style:'font-size:11px;color:var(--'+(c>=0?'good':'bad')+')'},(c>=0?'▲':'▼')+Math.abs(c*100).toFixed(2)+'%')};
+  t.append(h('div',{class:'tk ag',title:'Silver spot (change vs about 24 hours ago, from prices this app has recorded)'},h('span',{class:'sym'},'AG'),h('b',null,money(S.spot.ag)),chg('ag')),
+    h('div',{class:'tk au',title:'Gold spot (change vs about 24 hours ago, from prices this app has recorded)'},h('span',{class:'sym'},'AU'),h('b',null,money0(S.spot.au)),chg('au')),
+    h('div',{class:'tk',title:'Gold/silver ratio'},h('span',{class:'sym'},'G/S'),h('b',null,(S.spot.au/S.spot.ag).toFixed(1))),
+    h('button',{class:'btn sm ghost',title:'Refresh spot',onclick:()=>refreshSpot(true)},age==null?'manual':age<1?'live':age+'m ago'));
+}
+const spotOf=m=>SPOTKEY[m]?num(S.spot[SPOTKEY[m]]):0;
+function spotChange(k){const H=S.spotHistory;if(H.length<2)return null;const target=Date.now()-864e5;let ref=H[0];for(const p of H){if(p.t<=target)ref=p;else break}if(ref.t>Date.now()-30*60000)return null;return ref[k]?S.spot[k]/ref[k]-1:null}
+function sparkline(k,days){const H=S.spotHistory.filter(p=>p.t>=Date.now()-days*864e5&&p[k]);if(H.length<2)return h('small',null,'History builds as the app runs');
+  const W=150,Hh=30,vs=H.map(p=>p[k]),lo=Math.min(...vs),hi=Math.max(...vs),t0=H[0].t,t1=H[H.length-1].t||t0+1;
+  const d=H.map((p,i)=>(i?'L':'M')+((p.t-t0)/((t1-t0)||1)*W).toFixed(1)+' '+(Hh-2-(p[k]-lo)/((hi-lo)||1)*(Hh-4)).toFixed(1)).join('');
+  const s=document.createElement('div');s.innerHTML=`<svg viewBox="0 0 ${W} ${Hh}" width="100%" height="${Hh}" preserveAspectRatio="none" style="display:block;margin-top:4px"><path d="${d}" fill="none" stroke="var(--${k==='au'?'gold':'silver'})" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;return s.firstChild}
+
+/* ================= model ================= */
+function blankGame(){return{id:rid(),name:'New game',tags:[],status:'draft',starred:false,price:10,target:S.settings.target,floor:S.settings.floor,notes:'',lines:[],createdAt:Date.now(),updatedAt:Date.now()}}
+function line(o){return Object.assign({id:rid(),invId:null,name:'',metal:'silver',oz:0,cost:0,value:0,spots:1,tier:'base',color:''},o)}
+function invItem(o){return Object.assign({id:rid(),name:'',category:'Silver bullion',metal:'silver',oz:1,qty:0,cost:0,value:0,source:'',date:'',notes:''},o)}
+const invMelt=it=>num(it.oz)*spotOf(it.metal);
+const invValue=it=>num(it.value); // never driven by spot
+function resolve(l){ // effective line fields (linked lines read live from inventory)
+  const it=l.invId&&S.inventory.find(x=>x.id===l.invId);
+  if(it)return{...l,name:it.name,metal:it.metal,oz:num(it.oz),cost:num(it.cost),value:invValue(it),linked:true,item:it};
+  return{...l,oz:num(l.oz),cost:num(l.cost),value:num(l.value),linked:false};
+}
+function committed(invId,exceptGameId){let n=0;for(const g of S.games){if(g.status!=='ready'||g.id===exceptGameId)continue;for(const l of g.lines)if(l.invId===invId)n+=int(l.spots)}return n}
+
+/* ================= analytics ================= */
+function analyze(g){
+  const L=g.lines.map(resolve).filter(l=>int(l.spots)>0);
+  const N=L.reduce((a,l)=>a+int(l.spots),0);const p=num(g.price);const f=S.settings.fees;
+  const feePct=(num(f.commission)+num(f.processingPct))/100;const flat=num(f.processingFlat),sup=num(f.supplies)+num(f.shipCover);
+  let C=0,V=0,M=0,ag=0,au=0,pt=0;const spots=[];
+  for(const l of L){const k=int(l.spots);const melt=l.oz*spotOf(l.metal);C+=l.cost*k;V+=l.value*k;M+=melt*k;if(l.metal==='silver')ag+=l.oz*k;if(l.metal==='gold')au+=l.oz*k;if(l.metal==='platinum')pt+=l.oz*k;for(let i=0;i<k;i++)spots.push({c:l.cost,v:l.value,m:melt,t:l.tier})}
+  const R=N*p,fees=R*feePct+N*flat,supT=N*sup,net=R-C-fees-supT,margin=R?net/R:0;
+  const comm=R*num(f.commission)/100,proc=R*num(f.processingPct)/100+N*flat,supOnly=N*num(f.supplies),ship=N*num(f.shipCover);
+  const unit=N?(C/N+flat+sup):0;const den=1-feePct;
+  const be=N&&den>0?unit/den:NaN;const tm=num(g.target)/100;const tgt=N&&den-tm>0?unit/(den-tm):NaN;
+  const floor=num(g.floor)/100;const maxForFloor=N&&floor>0?V/N/floor:NaN;
+  const vals=spots.map(s=>s.v).sort((a,b)=>a-b);const median=N?(N%2?vals[(N-1)/2]:(vals[N/2-1]+vals[N/2])/2):0;
+  const beats=N?vals.filter(v=>v>=p).length/N:0,double=N?vals.filter(v=>v>=2*p).length/N:0,tenx=N?vals.filter(v=>v>=10*p).length/N:0;
+  const top=L.reduce((m,l)=>l.value>(m?m.value:-1)?l:m,null);
+  const chaseK=L.filter(l=>l.tier==='chase').reduce((a,l)=>a+int(l.spots),0);
+  const firstChase=chaseK?(N+1)/(chaseK+1):NaN;
+  let stillHalf=NaN;if(chaseK){const m=Math.floor(N/2);let pr=1;for(let i=0;i<chaseK;i++)pr*=Math.max(0,(N-m-i))/(N-i);stillHalf=pr}
+  const netPer=p*(1-feePct)-flat-sup;
+  // worst/best sequence
+  const cs=spots.map(s=>s.c);const desc=[...cs].sort((a,b)=>b-a),asc=[...cs].sort((a,b)=>a-b);
+  const worst=[0],best=[0],exp=[0];let w=0,b=0;for(let k=1;k<=N;k++){w+=netPer-desc[k-1];b+=netPer-asc[k-1];worst.push(w);best.push(b);exp.push(k*(netPer-(N?C/N:0)))}
+  const low=Math.min(0,...worst);const lowAt=worst.indexOf(low);const beWorst=low<0?worst.findIndex((x,i)=>i>lowAt&&x>=0):0;
+  // sensitivity: silver ±10% on melt
+  const meltAg=L.filter(l=>l.metal==='silver').reduce((a,l)=>a+l.oz*spotOf('silver')*int(l.spots),0);
+  // inventory shortfalls
+  const short=[];for(const l of L){if(!l.linked)continue;const free=num(l.item.qty)-committed(l.item.id,g.id);if(int(l.spots)>free)short.push({name:l.name,need:int(l.spots),free})}
+  return{L,N,p,feePct,flat,sup,C,V,M,R,fees,supT,comm,proc,supOnly,ship,net,margin,be,tgt,floor,maxForFloor,median,beats,double,tenx,top,chaseK,firstChase,stillHalf,netPer,worst,best,exp,low,lowAt,beWorst,ag,au,pt,meltAg,short,
+    edge:R?1-V/R:NaN,rtp:R?V/R:NaN,meltRtp:R?M/R:NaN,costPct:R?C/R:NaN,perSpot:N?net/N:0,spotsArr:spots};
+}
+function niceStep(r){const raw=r/4;const p=Math.pow(10,Math.floor(Math.log10(raw||1)));const m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+
+/* ================= starters ================= */
+function starterGames(){
+  const L=(name,metal,oz,valPrem,costPrem,spots,tier)=>{const melt=oz*spotOf(metal);return line({name,metal,oz,cost:+(melt*(1+costPrem/100)).toFixed(2),value:+(melt*(1+valPrem/100)).toFixed(2),spots,tier})};
+  const defs=[
+    {name:'75-Spot Silver Stack',tags:['silver','75-spot'],note:'Classic mid-size silver game. Gold tenth as the headline chase.',lines:[
+      L('1/10 oz Gold Eagle','gold',0.1,14,7,1,'chase'),L('1 oz American Silver Eagle','silver',1,22,14,3,'hit'),L('Morgan Dollar (circ)','silver',0.7734,40,28,2,'hit'),
+      L('1 oz Silver Round','silver',1,8,4,4,'mid'),L('1/2 oz Silver Round','silver',0.5,12,6,6,'mid'),L('Walking Liberty Half','silver',0.3617,10,5,8,'mid'),
+      L('Silver Roosevelt Dime','silver',0.0723,10,5,25,'base'),L('1 Gram Silver Bar','silver',0.03215,120,80,26,'base')]},
+    {name:'500-Spot Mega Silver Break',tags:['silver','mega','500-spot'],note:'Big-room game. Many small silver spots fund a 1 oz gold chase.',lines:[
+      L('1 oz Gold Buffalo','gold',1,6,3,1,'chase'),L('1/4 oz Gold Eagle','gold',0.25,10,6,2,'chase'),L('10 oz Silver Bar','silver',10,7,4,2,'hit'),
+      L('1 oz American Silver Eagle','silver',1,22,14,15,'hit'),L('Morgan Dollar (circ)','silver',0.7734,40,28,10,'hit'),L('1 oz Silver Round','silver',1,8,4,30,'mid'),
+      L('1/2 oz Silver Round','silver',0.5,12,6,40,'mid'),L('Silver Washington Quarter','silver',0.1808,10,5,60,'base'),L('Silver Roosevelt Dime','silver',0.0723,10,5,180,'base'),
+      L('1 Gram Silver Bar','silver',0.03215,120,80,160,'base')]},
+    {name:'Gold Rush 100',tags:['gold','100-spot'],note:'Gold-forward game for a higher per spin price. Lots of gram bars keep the hit rate up.',lines:[
+      L('1/4 oz Gold Eagle','gold',0.25,10,6,1,'chase'),L('1/10 oz Gold Eagle','gold',0.1,14,7,4,'chase'),L('1 Gram Gold Bar','gold',0.03215,30,20,15,'hit'),
+      L('1 oz American Silver Eagle','silver',1,22,14,25,'mid'),L('1 oz Silver Round','silver',1,8,4,55,'base')]}
+  ];
+  return defs.map(d=>{const g=blankGame();Object.assign(g,{name:d.name,tags:d.tags,lines:d.lines,notes:d.note});ensureColors(g);const a=analyze(g);g.price=isFinite(a.tgt)?Math.ceil(a.tgt):10;return{g,note:d.note}});
+}
+
+/* ================= routing ================= */
+function go(v){if(!['builder','library','inventory','settings'].includes(v))v='builder';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='view-'+v);
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.view===v)));
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  ({builder:renderBuilder,library:renderLibrary,inventory:renderInventory,settings:renderSettings})[v]();
+}
+const cur=()=>(location.hash.slice(1)||'builder');
+function renderAll(){go(cur())}
+
+/* ================= builder ================= */
+function openGame(g){G=g;S.currentId=g.id;openedSnapshot=clone(g);saveSoon();go('builder')}
+function touch(){G.updatedAt=Date.now();saveSoon()}
+function fillGameFields(){
+  $('gName').value=G.name;$('gStatus').value=G.status;$('gPrice').value=G.price;$('gTarget').value=G.target;$('gFloor').value=G.floor;$('gNotes').value=G.notes||'';renderTags();
+}
+function renderTags(){
+  const box=$('tagBox');box.querySelectorAll('.tag').forEach(t=>t.remove());
+  G.tags.forEach((t,i)=>box.insertBefore(h('span',{class:'tag'},t,h('button',{'aria-label':'Remove tag '+t,onclick:()=>{G.tags.splice(i,1);renderTags();touch()}},'×')),$('tagInput')));
+  const all=[...new Set(S.games.flatMap(g=>g.tags))].sort();const dl=$('tagList');dl.textContent='';all.forEach(t=>dl.append(h('option',{value:t})));
+}
+function renderBuilder(){
+  if(!G){G=S.games.find(g=>g.id===S.currentId)||S.games[0];if(!G){G=blankGame();S.games.push(G)}openedSnapshot=openedSnapshot||clone(G)}
+  fillGameFields();renderLines();recalc();
+}
+const PALETTE=['#e2b04a','#e05d5d','#3fb6a8','#5b8def','#b06ad9','#f28c3c','#53b85c','#d9578f','#2fa3d6','#c9c24a','#8a7cf0','#7a8b94','#e8794a','#46c2c9','#a3c94a','#c27ad9'];
+function nextColor(g){const used=new Set(g.lines.map(l=>l.color));return PALETTE.find(c=>!used.has(c))||PALETTE[g.lines.length%PALETTE.length]}
+function ensureColors(g){g.lines.forEach((l,i)=>{if(!/^#[0-9a-f]{6}$/i.test(l.color||''))l.color=PALETTE[i%PALETTE.length]})}
+function animNum(el,v,fmt){const from=el._v??v;el._v=v;cancelAnimationFrame(el._raf);if(from===v||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(v);return}
+  clearTimeout(el._to);el._to=setTimeout(()=>{cancelAnimationFrame(el._raf);el.textContent=fmt(v)},380);const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/320);const e=1-Math.pow(1-k,3);el.textContent=fmt(from+(v-from)*e);if(k<1)el._raf=requestAnimationFrame(step)};el._raf=requestAnimationFrame(step)}
+function focusLine(id){const b=$('board');const tip=$('boardTip');
+  document.querySelectorAll('#lines tr.hl').forEach(tr=>tr.classList.remove('hl'));
+  if(!id){b.classList.remove('focus');b.querySelectorAll('.sq.on').forEach(q=>q.classList.remove('on'));tip.textContent='Each square is one spot. Hover a square or a prize row to light it up.';return}
+  b.classList.add('focus');b.querySelectorAll('.sq').forEach(q=>q.classList.toggle('on',q.dataset.l===id));
+  $('lines').querySelector('tr[data-id="'+id+'"]')?.classList.add('hl');
+  const l=G.lines.find(x=>x.id===id);if(!l)return;const r=resolve(l);const a=analyze(G);const k=int(l.spots);
+  tip.textContent=`${r.name||'Unnamed prize'} · ${k} spot${k===1?'':'s'} · ${a.N?pct(k/a.N):'—'} chance per spin · your cost ${money(r.cost)} · worth ${money(r.value)}`+(a.p?` (${(r.value/a.p).toFixed(1)}× the spin)`:'');
+}
+function renderBoard(a){
+  const b=$('board');b.textContent='';
+  const N=a.N;b.style.setProperty('--sq',N<=60?'30px':N<=120?'24px':N<=300?'17px':N<=600?'12px':'8px');
+  const order=G.lines.map((l,i)=>({l,i})).filter(x=>int(x.l.spots)>0).sort((x,y)=>TR[x.l.tier]-TR[y.l.tier]||x.i-y.i);
+  const frag=document.createDocumentFragment();
+  for(const {l} of order){const k=Math.min(int(l.spots),5000);const nm=resolve(l).name||'Unnamed';for(let i=0;i<k;i++)frag.append(h('div',{class:'sq'+(l.tier==='chase'?' chase':''),'data-l':l.id,style:'background:'+l.color,title:nm}))}
+  b.append(frag);
+  if(!N)b.append(h('p',{class:'hint',style:'grid-column:1/-1;margin:0'},'Add prizes and spots to fill the board.'));
+  $('boardHint').textContent=N?N+' spots · '+a.chaseK+' chase':'';
+  const lg=$('boardLegend');lg.textContent='';TIERS.forEach(([k,t])=>{const n=G.lines.filter(l=>l.tier===k).reduce((s,l)=>s+int(l.spots),0);if(n)lg.append(h('span',null,t+' '+n))});
+}
+function renderLines(){
+  ensureColors(G);
+  const tb=$('lines');tb.textContent='';
+  if(!G.lines.length)tb.append(h('tr',null,h('td',{colspan:13,class:'hint',style:'padding:20px 16px'},'No prizes yet. Press + Add Prize, or pull items straight from your inventory.')));
+  G.lines.forEach((l,idx)=>{
+    const r=resolve(l);const lk=r.linked;
+    const set=(k,isNum)=>e=>{l[k]=isNum?num(e.target.value):e.target.value;touch();recalc()};
+    const ro=lk?{readonly:true,title:'Linked to inventory. Edit it on the Inventory tab, or unlink.'}:{};
+    const tier=h('select',{class:'tier','data-t':l.tier,'aria-label':'Tier',onchange:e=>{l.tier=e.target.value;e.target.dataset.t=l.tier;touch();recalc()}},TIERS.map(([k,t])=>h('option',{value:k,selected:l.tier===k},t)));
+    const metal=h('select',{class:'cell','aria-label':'Metal',disabled:lk,onchange:e=>{l.metal=e.target.value;touch();recalc()}},METALS.map(([k,t])=>h('option',{value:k,selected:r.metal===k},t)));
+    const spotsIn=h('input',{class:'cell n',type:'number',step:1,min:0,value:l.spots,'aria-label':'Spots',oninput:set('spots',true)});
+    const bump=d=>e=>{l.spots=Math.max(0,int(l.spots)+d*(e.shiftKey?10:1));spotsIn.value=l.spots;touch();recalc()};
+    const tr=h('tr',{'data-id':l.id,onmouseenter:()=>focusLine(l.id),onmouseleave:()=>focusLine(null)},
+      h('td',null,h('input',{type:'color',class:'swatch',value:l.color,'aria-label':'Board color',oninput:e=>{l.color=e.target.value;touch();recalc()}})),
+      h('td',null,h('div',{style:'display:flex;align-items:center;gap:6px'},h('input',{class:'cell',value:r.name,placeholder:'Prize name','aria-label':'Prize name',maxlength:100,oninput:set('name'),...ro,style:'font-weight:600'}),lk?h('span',{class:'linked',title:'Linked to inventory'},'INV'):null)),
+      h('td',null,tier),
+      h('td',null,h('input',{class:'cell n',type:'number',step:'0.01',min:0,value:+r.cost.toFixed(2),'aria-label':'Your cost',oninput:set('cost',true),...ro})),
+      h('td',null,h('input',{class:'cell n',type:'number',step:'0.01',min:0,value:+r.value.toFixed(2),'aria-label':'Market value',oninput:set('value',true),...ro})),
+      h('td',null,h('div',{class:'sstep'},h('button',{title:'One fewer (Shift: 10)','aria-label':'Fewer spots',onclick:bump(-1)},'−'),spotsIn,h('button',{title:'One more (Shift: 10)','aria-label':'More spots',onclick:bump(1)},'+'))),
+      h('td',null,h('div',{class:'prob'},h('span',{class:'num odds'}),h('i',null,h('b',{style:'background:'+l.color})))),
+      h('td',{class:'r num ev'}),
+      h('td',{class:'bcol'},metal),
+      h('td',{class:'bcol'},h('input',{class:'cell n',type:'number',step:'0.001',min:0,value:r.oz,'aria-label':'Fine ounces',oninput:set('oz',true),...ro})),
+      h('td',{class:'r num melt bcol'}),
+      h('td',{class:'r num stock'}),
+      h('td',{class:'r',style:'white-space:nowrap'},
+        lk?h('button',{class:'icon-btn',title:'Unlink from inventory (keeps current numbers)',onclick:()=>{Object.assign(l,{name:r.name,metal:r.metal,oz:r.oz,cost:+r.cost.toFixed(2),value:+r.value.toFixed(2),invId:null});touch();renderLines();recalc()}},icon('unlink')):
+          h('button',{class:'icon-btn',title:'Duplicate line',onclick:()=>{G.lines.splice(idx+1,0,{...clone(l),id:rid(),color:nextColor(G)});touch();renderLines();recalc()}},icon('copy')),
+        h('button',{class:'icon-btn',title:'Remove line',onclick:()=>{const removed=G.lines.splice(idx,1)[0];touch();renderLines();recalc();toast('Removed '+(r.name||'line'),'Undo',()=>{G.lines.splice(idx,0,removed);touch();renderLines();recalc()})}},icon('trash'))));
+    tb.append(tr);
+  });
+  const fw=$('fillWith');const prev=fw.value;fw.textContent='';G.lines.forEach(l=>fw.append(h('option',{value:l.id},resolve(l).name||'(unnamed)')));
+  if(prev&&G.lines.some(l=>l.id===prev))fw.value=prev;else{const cheap=[...G.lines].sort((a,b)=>resolve(a).cost-resolve(b).cost)[0];if(cheap)fw.value=cheap.id}
+}
+function recalc(){
+  const a=analyze(G);
+  $('gTargetOut').textContent=num(G.target)+'%';$('gFloorOut').textContent=num(G.floor)+'%';
+  $('lineCount').textContent=G.lines.length+' prizes';
+  $('gameSaved').textContent=(G.name||'Untitled')+' · autosaves · edited '+new Date(G.updatedAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  const maxP=Math.max(0.0001,...G.lines.map(l=>a.N?int(l.spots)/a.N:0));
+  $('lines').querySelectorAll('tr[data-id]').forEach(tr=>{const l=G.lines.find(x=>x.id===tr.dataset.id);if(!l)return;const r=resolve(l);const k=int(l.spots);const p=a.N?k/a.N:0;
+    tr.querySelector('.melt').textContent=r.metal==='none'?'—':money(r.oz*spotOf(r.metal));
+    tr.querySelector('.odds').textContent=a.N?pct(p):'—';const bar=tr.querySelector('.prob b');bar.style.width=(p/maxP*100)+'%';bar.style.background=l.color;
+    tr.querySelector('.ev').textContent=money(p*r.cost);
+    const st=tr.querySelector('.stock');if(r.linked){const free=num(r.item.qty)-committed(r.item.id,G.id);st.textContent=free;st.style.color=k>free?'var(--bad)':'var(--good)'}else{st.textContent='—';st.style.color=''}
+    tr.classList.toggle('rowwarn',!r.name.trim()||k<=0)});
+  $('lineTotals').textContent=`Market value ${money(a.V)} · Melt at spot ${money(a.M)}`+(a.ag?` · ${ozf(a.ag)} oz silver`:'')+(a.au?` · ${ozf(a.au)} oz gold`:'');
+  animNum($('kSpots'),a.N,v=>Math.round(v).toLocaleString());$('kSpotsSub').textContent=a.chaseK?`${a.chaseK} chase · 1 in ${(a.N/a.chaseK).toFixed(a.N/a.chaseK<10?1:0)}`:'no chase tagged';
+  animNum($('kCost'),a.C,money);$('kCostSub').textContent=a.N?money(a.C/a.N)+' average per spot':'';
+  animNum($('kPrice'),a.p,money);$('kPriceSub').textContent=isFinite(a.be)?'break-even '+money(a.be):'';
+  animNum($('kEdge'),(a.edge||0)*100,v=>v.toFixed(1)+'%');$('kEdgeSub').textContent='kept per $1 vs market value';
+  animNum($('kRev'),a.R,money);animNum($('kCost2'),a.C,money);animNum($('kFees'),a.fees+a.supT,money);
+  animNum($('kNet'),a.net,sMoney);$('kNetBox').className='kpi '+(a.net>=0?'green':'red');
+  animNum($('kMargin'),a.margin*100,v=>v.toFixed(1)+'%');$('kMarginSub').textContent=a.margin>=num(G.target)/100?'meets '+num(G.target)+'% target':'target '+num(G.target)+'%';
+  animNum($('kRtp'),(a.rtp||0)*100,v=>v.toFixed(0)+'%');$('kRtpSub').textContent=(a.rtp>=a.floor?'above':'under')+' your '+num(G.floor)+'% floor';
+  renderBoard(a);renderMetrics(a);renderSpread(a);renderLadder(a);renderChart(a);renderBreakdown(a);renderTips(a);renderRun(a);
+}
+function renderMetrics(a){
+  const m=$('metrics');m.textContent='';
+  const card=(val,label,sub,cls,title)=>m.append(h('div',{class:'m '+(cls||''),title:title||''},h('b',{class:'num'},val),h('span',null,label),sub?h('small',null,sub):null));
+  card(pct(a.edge),'House edge','share of each spin $ kept vs market value',a.edge<0?'bad':a.edge>0.35?'warn':'', 'House edge = 1 − (total market value ÷ gross sales). Lower feels fairer to buyers; higher is more profit.');
+  card(pct(a.rtp,0),'Buyer return','market value back per $1',a.rtp>=a.floor?'good':'warn','Return to player: total market value of prizes ÷ gross sales.');
+  card(pct(a.meltRtp,0),'Melt return','metal value back per $1','','Total melt value at today\'s spot ÷ gross sales. Bullion buyers often judge a game on this.');
+  card(pct(a.costPct,0),'Prize cost ratio','of gross spent on prizes','','Your total prize cost ÷ gross sales.');
+  card(pct(a.beats,0),'Spots ≥ per spin price','buyer "wins" by value',a.beats<0.12?'warn':'','Share of spots whose market value is at least the per spin price.');
+  card(pct(a.double,0),'Spots ≥ 2× price',a.tenx?pct(a.tenx,1)+' are 10×+':'no 10× spots','','Share of spots worth at least double the per spin price.');
+  card(a.top?(a.top.value/(a.p||1)).toFixed(0)+'×':'—','Top prize multiple',a.top?a.top.name:'','','Top prize market value ÷ per spin price. Big multiples drive hype.');
+  card(a.chaseK?('#'+Math.round(a.firstChase)):'—','Expected 1st chase',a.chaseK?pct(a.stillHalf,0)+' chance a chase is left at half sold':'tag a Chase prize','','Average spot number where the first Chase-tier prize hits, assuming random order.');
+  card(money(a.median),'Median spot value','half the spots are worth less','','Middle spot by market value.');
+  card(a.ag?(a.ag/(a.R/100||1)).toFixed(2)+' oz':(a.au?(a.au/(a.R/100||1)).toFixed(3)+' oz':'—'),a.ag?'Silver per $100 spent':'Gold per $100 spent',a.ag?ozf(a.ag)+' oz silver total':'', '', 'Fine ounces a buyer gets on average for every $100 of spins.');
+}
+function renderSpread(a){
+  const el=$('spread');el.textContent='';if(!a.N){el.append(h('p',{class:'hint'},'Add spots to see the spread.'));return}
+  const p=a.p||1;const b=[['under ½× price',v=>v<p*.5,'var(--line)'],['½–1×',v=>v>=p*.5&&v<p,'var(--muted)'],['1–2×',v=>v>=p&&v<2*p,'var(--good)'],['2–10×',v=>v>=2*p&&v<10*p,'var(--warn)'],['10×+',v=>v>=10*p,'var(--accent)']];
+  const counts=b.map(([,f])=>a.spotsArr.filter(s=>f(s.v)).length);
+  const bar=h('div',{class:'dist'});b.forEach(([,,c],i)=>{if(counts[i])bar.append(h('i',{style:`width:${counts[i]/a.N*100}%;background:${c}`,title:counts[i]+' spots'}))});
+  el.append(bar,h('div',{class:'legend'},b.map(([l,,c],i)=>h('span',null,h('i',{style:'background:'+c+';height:8px;width:8px;border-radius:2px'}),`${l}: ${counts[i]}`))),
+    h('p',{class:'hint',style:'margin:8px 0 0'},'Spots grouped by market value compared with the per spin price.'));
+}
+function renderLadder(a){
+  const el=$('ladder');el.textContent='';if(!a.N){el.append(h('p',{class:'hint'},'Add spots first.'));return}
+  const base=[1,2,3,4,5,6,7,8,9,10,12,15,18,20,22,25,30,35,40,45,50,60,75,100,125,150,200,250,300];
+  const lo=(isFinite(a.be)?a.be:a.p)*0.85,hi=Math.max(isFinite(a.tgt)?a.tgt*1.35:0,a.p*1.3,isFinite(a.maxForFloor)?a.maxForFloor*1.1:0);
+  let prices=base.filter(x=>x>=lo&&x<=hi);[a.p,isFinite(a.tgt)?Math.ceil(a.tgt):null,isFinite(a.be)?Math.ceil(a.be):null].forEach(x=>{if(x&&!prices.includes(x))prices.push(x)});
+  prices=[...new Set(prices)].sort((x,y)=>x-y);if(prices.length>10){const keep=new Set([a.p,Math.ceil(a.tgt),Math.ceil(a.be)]);const step=Math.ceil(prices.length/10);prices=prices.filter((x,i)=>keep.has(x)||i%step===0)}
+  const t=h('table',{class:'ladder'},h('thead',null,h('tr',null,['Price','Profit','Margin','Edge','Return'].map(x=>h('th',null,x)))));const tb=h('tbody');
+  prices.forEach(pr=>{const g2={...G,price:pr};const b=analyze(g2);const sweet=b.margin>=num(G.target)/100&&b.rtp>=b.floor;
+    tb.append(h('tr',{class:'click'+(pr===a.p?' cur':'')+(sweet?' sweet':''),title:'Use '+money(pr),onclick:()=>{G.price=pr;$('gPrice').value=pr;touch();recalc();toast('Per spin price set to '+money(pr))}},
+      h('td',null,money(pr)),h('td',{style:'color:var(--'+(b.net>=0?'good':'bad')+')'},sMoney(b.net)),h('td',null,pct(b.margin,0)),h('td',null,pct(b.edge,0)),h('td',null,pct(b.rtp,0))))});
+  t.append(tb);el.append(t,h('p',{class:'hint',style:'margin:8px 0 0'},'★ meets both your margin target and buyer return floor.'));
+}
+function renderChart(a){
+  const box=$('chart');box.textContent='';if(!a.N){box.append(h('p',{class:'hint'},'Add spots to see the chart.'));return}
+  const N=a.N,W=340,H=170,pl=46,pr=8,pt=8,pb=22;const all=[...a.best,...a.worst,0];let lo=Math.min(...all),hi=Math.max(...all);if(hi-lo<1){hi+=1;lo-=1}
+  const step=niceStep(hi-lo);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const X=k=>pl+(W-pl-pr)*k/N,Y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));const path=arr=>arr.map((v,k)=>(k?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1)).join('');
+  let g='';for(let v=lo;v<=hi+1e-9;v+=step){const z=Math.abs(v)<1e-9;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${z?1.4:.6}" ${z?'':'stroke-dasharray="2 3"'}/><text x="${pl-5}" y="${Y(v)+3}" text-anchor="end" font-size="9" fill="var(--muted)" font-family="JetBrains Mono,monospace">${v<0?'−':''}$${Math.abs(v)>=1000?(Math.abs(v)/1000).toFixed(1)+'k':Math.round(Math.abs(v))}</text>`}
+  [0,Math.round(N/2),N].forEach(k=>g+=`<text x="${X(k)}" y="${H-6}" text-anchor="${k===0?'start':k===N?'end':'middle'}" font-size="9" fill="var(--muted)" font-family="JetBrains Mono,monospace">${k}</text>`);
+  const band=path(a.best)+a.worst.map((_,i)=>'L'+X(N-i).toFixed(1)+' '+Y(a.worst[N-i]).toFixed(1)).join('')+'Z';
+  box.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profit as spots sell"><path d="${band}" fill="var(--accent)" fill-opacity=".14"/><path d="${path(a.best)}" fill="none" stroke="var(--good)" stroke-width="1.2"/><path d="${path(a.worst)}" fill="none" stroke="var(--bad)" stroke-width="1.2"/><path d="${path(a.exp)}" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="${X(N)}" cy="${Y(a.exp[N])}" r="3.5" fill="var(--accent)"/>${g}</svg>`);
+  box.append(h('div',{class:'legend'},[['var(--good)','Small prizes first'],['var(--accent)','Average'],['var(--bad)','Big prizes first']].map(([c,l])=>h('span',null,h('i',{style:'background:'+c}),l))),
+    h('p',{class:'hint',style:'margin:8px 0 0'},a.low<0?`Worst case: you're down ${money(-a.low)} after spot ${a.lowAt}`+(a.beWorst>0?` and back to even by spot ${a.beWorst} of ${N}.`:'.')+' The math only works if the game sells out.':'You stay in profit even if the biggest prizes hit first.'));
+}
+function renderBreakdown(a){
+  const d=$('breakdown');d.textContent='';const row=(k,v,c)=>d.append(h('dt',{class:c||''},k),h('dd',{class:c||''},v));
+  row(`Gross (${a.N} × ${money(a.p)})`,money(a.R));row('Prize cost','−'+money(a.C));const fs_=S.settings.fees;
+  row(`Whatnot commission (${num(fs_.commission)}%)`,'−'+money(a.comm));row(`Processing (${num(fs_.processingPct)}% + ${money(a.flat)} × ${a.N})`,'−'+money(a.proc));row('Supplies','−'+money(a.supOnly));if(a.ship)row('Shipping you cover','−'+money(a.ship));
+  row('All fees & costs per spin',a.N?money((a.fees+a.supT)/a.N)+' ('+pct(a.R?(a.fees+a.supT)/a.R:0)+')':'—');
+  row('Net profit',sMoney(a.net),'sum');row('Break-even per spin price',isFinite(a.be)?money(a.be):'—');row(`Price for ${num(G.target)}% margin`,isFinite(a.tgt)?money(a.tgt):'—');
+  row(`Max price for ${num(G.floor)}% buyer return`,isFinite(a.maxForFloor)?money(a.maxForFloor):'—');
+  if(a.meltAg){const d10=a.meltAg*0.1/(a.R||1);row('Silver ±10% moves melt return','±'+pct(d10,1))}
+}
+function renderTips(a){
+  const t=$('tips');t.textContent='';const tip=(txt,btn,c)=>t.append(h('div',{class:'tip '+(c||'')},h('p',null,txt),btn||null));
+  if(!a.N){tip('Add prizes with spots to get recommendations.');return}
+  const tm=num(G.target)/100;
+  const apply=pr=>h('button',{class:'btn sm',onclick:()=>{G.price=pr;$('gPrice').value=pr;touch();recalc();toast('Per spin price set to '+money(pr))}},'Use '+money(pr));
+  if(isFinite(a.tgt)&&isFinite(a.maxForFloor)){
+    if(a.tgt<=a.maxForFloor){const pick=Math.min(Math.floor(a.maxForFloor),Math.max(Math.ceil(a.tgt),1));
+      if(pick!==a.p)tip(`Any price from ${money(Math.ceil(a.tgt))} to ${money(Math.floor(a.maxForFloor))} hits your ${num(G.target)}% margin while buyers still get ${num(G.floor)}%+ back. ${money(pick)} takes the most profit inside that range.`,apply(pick),'good');
+      else tip(`${money(a.p)} is the most profit you can take while keeping buyers at ${num(G.floor)}%+ return.`,null,'good')}
+    else{const cut=a.C-(a.N*a.maxForFloor*(1-a.feePct-tm)-a.N*(a.flat+a.sup));
+      tip(`Your margin target and buyer return floor clash. ${num(G.target)}% margin needs ${money(Math.ceil(a.tgt))} a spin, but ${num(G.floor)}% buyer return caps you at ${money(Math.floor(a.maxForFloor))}. Fix it by buying prizes cheaper relative to their market value`+(cut>0?` (about ${money(cut)} less total cost)`:'')+', or by lowering one of the two sliders.',null,'bad')}
+  }
+  if(a.net<0)tip(`At ${money(a.p)} this game loses ${money(-a.net)} even when it sells out. Break-even is ${money(a.be)}.`,apply(Math.ceil(a.be)),'bad');
+  if(a.short.length)tip('Not enough stock: '+a.short.map(s=>`${s.name} (need ${s.need}, ${s.free} free)`).join('; ')+'.',null,'bad');
+  if(!a.chaseK)tip('No prize is tagged Chase. A named chase is what people buy spots for.');
+  else if(a.top&&a.top.value/(a.p||1)<10)tip(`Your top prize is only ${(a.top.value/(a.p||1)).toFixed(1)}× the per spin price. A chase worth 15×–30× the spin usually sells spots faster.`);
+  if(a.chaseK&&a.chaseK/a.N>0.06)tip(`Chase spots are ${pct(a.chaseK/a.N)} of the board, which is generous. Fewer, bigger chases protect your worst case.`);
+  if(a.beats<0.1)tip(`Only ${pct(a.beats,0)} of spots are worth the per spin price. Adding a few mid-tier pieces right at the per spin price makes the game feel winnable without moving your margin much.`);
+  if(a.low<0&&a.N&&-a.low>a.net*1.5&&a.net>0)tip(`Your worst-case dip (${money(-a.low)}) is bigger than your total profit. Only run this when you're confident it sells out.`);
+  if(a.meltRtp>0&&a.meltRtp<0.5)tip(`Buyers get ${pct(a.meltRtp,0)} of their spend back in melt. Bullion-savvy rooms notice under about 50–60%.`);
+  const bad=G.lines.filter(l=>{const r=resolve(l);return!r.name.trim()||int(l.spots)<=0}).length;if(bad)tip(`${bad} line${bad>1?'s are':' is'} missing a name or spots (shaded red).`,null,'bad');
+}
+function renderRun(a){
+  const ran=G.status==='ran'&&G.ranDeduct;
+  $('btnRun').hidden=!!ran;$('btnUnrun').hidden=!ran;
+  const linkedSpots=a.L.filter(l=>l.linked).reduce((s,l)=>s+int(l.spots),0);
+  $('runHint').textContent=ran?`Ran ${new Date(G.ranAt).toLocaleDateString()}. Took ${G.ranDeduct.reduce((s,d)=>s+d.n,0)} units out of inventory.`:linkedSpots?`${linkedSpots} of ${a.N} spots are linked to inventory and will be taken out.`:'No lines are linked to inventory, so nothing will be taken out.';
+}
+function listingText(){
+  const a=analyze(G);const o=[...a.L].sort((x,y)=>TR[x.tier]-TR[y.tier]||y.value-x.value);
+  const items=o.map(l=>`${l.name} x${int(l.spots)}`).join('\n');
+  let desc=`${G.name.toUpperCase()}\n${a.N} spots · ${money(a.p)} per spot · every spot wins a prize\n`;let last=null;
+  o.forEach(l=>{if(l.tier!==last){desc+=`\n${TIERS.find(t=>t[0]===l.tier)[1].toUpperCase()}${l.tier==='chase'?' 🔥':''}\n`;last=l.tier}desc+=`• ${l.name} — ${int(l.spots)} spot${int(l.spots)>1?'s':''} (${pct(int(l.spots)/a.N)})\n`});
+  if(a.ag)desc+=`\n${ozf(a.ag)} oz of silver on the board`+(a.au?` + ${ozf(a.au)} oz gold`:'')+'\n';
+  return{items,desc};
+}
+
+/* ================= library ================= */
+function gameStatusChip(g){return h('span',{class:'chip '+({draft:'mute',ready:'gold',ran:'good'}[g.status]||'mute')},{draft:'Draft',ready:'Ready',ran:'Ran'}[g.status]||g.status)}
+function renderLibrary(){
+  const q=$('libSearch').value.trim().toLowerCase(),tag=$('libTag').value,st=$('libStatus').value,so=$('libSort').value;
+  const tags=[...new Set(S.games.flatMap(g=>g.tags))].sort();const ts=$('libTag');const keep=ts.value;ts.length=1;tags.forEach(t=>ts.append(h('option',{value:t},t)));ts.value=tags.includes(keep)?keep:'';
+  let rows=S.games.map(g=>({g,a:analyze(g)}));
+  rows=rows.filter(({g})=>(!q||(g.name+' '+g.tags.join(' ')+' '+g.lines.map(l=>resolve(l).name).join(' ')+' '+(g.notes||'')).toLowerCase().includes(q))&&(!tag||g.tags.includes(tag))&&(!st||(st==='star'?g.starred:g.status===st)));
+  const sorters={updated:(x,y)=>y.g.updatedAt-x.g.updatedAt,name:(x,y)=>x.g.name.localeCompare(y.g.name),margin:(x,y)=>y.a.margin-x.a.margin,net:(x,y)=>y.a.net-x.a.net,spots:(x,y)=>y.a.N-x.a.N,edge:(x,y)=>(y.a.edge||0)-(x.a.edge||0)};
+  rows.sort((x,y)=>(y.g.starred-x.g.starred)||sorters[so](x,y));
+  const tb=$('libRows');tb.textContent='';
+  if(!rows.length)tb.append(h('tr',null,h('td',{colspan:11,class:'hint',style:'padding:20px'},S.games.length?'No games match those filters.':'No games yet. Start one with + New game or pick a starter below.')));
+  rows.forEach(({g,a})=>{
+    tb.append(h('tr',null,
+      h('td',null,h('input',{type:'checkbox',checked:libSel.has(g.id),'aria-label':'Select '+g.name,onchange:e=>{e.target.checked?libSel.add(g.id):libSel.delete(g.id);libButtons()}})),
+      h('td',null,h('button',{class:'star'+(g.starred?' on':''),title:g.starred?'Unstar':'Star','aria-label':'Star',onclick:()=>{g.starred=!g.starred;saveSoon();renderLibrary()}},'★')),
+      h('td',null,h('div',{class:'nm',onclick:()=>openGame(g)},g.name||'Untitled',g.id===G?.id?h('span',{class:'chip gold',style:'margin-left:8px'},'Open'):null),h('div',{style:'display:flex;gap:4px;flex-wrap:wrap;margin-top:3px'},g.tags.map(t=>h('span',{class:'chip mute'},t)))),
+      h('td',{class:'r num'},a.N),h('td',{class:'r num'},money(a.p)),h('td',{class:'r num',style:'color:var(--'+(a.net>=0?'good':'bad')+')'},sMoney(a.net)),
+      h('td',{class:'r num'},pct(a.margin)),h('td',{class:'r num'},pct(a.edge)),h('td',null,gameStatusChip(g)),
+      h('td',{class:'hint'},new Date(g.updatedAt).toLocaleDateString([], {month:'short',day:'numeric',year:'2-digit'})),
+      h('td',{class:'r',style:'white-space:nowrap'},h('button',{class:'btn sm',onclick:()=>openGame(g)},'Open'),' ',h('button',{class:'btn sm',onclick:()=>{const c=dupGame(g);toast('Duplicated as “'+c.name+'”');renderLibrary()}},'Duplicate'),' ',
+        h('button',{class:'btn sm ghost danger',onclick:()=>deleteGames([g.id])},'Delete'))));
+  });
+  $('libCount').textContent=`${rows.length} of ${S.games.length} games`;libButtons();
+  const st2=$('starters');st2.textContent='';
+  starterGames().forEach(({g,note})=>{const a=analyze(g);st2.append(h('div',{class:'card scard'},h('h3',{style:'font-size:16px'},g.name),
+    h('div',{class:'meta num'},h('span',null,a.N+' spots'),h('span',null,money(a.p)+'/spot'),h('span',null,pct(a.edge,0)+' edge')),h('p',{class:'hint',style:'margin:0'},note),
+    h('div',null,h('button',{class:'btn primary',onclick:()=>{g.id=rid();g.createdAt=g.updatedAt=Date.now();S.games.push(g);openGame(g);toast('Starter added to your library')}},'Use this starter'))))});
+}
+function libButtons(){const n=[...libSel].filter(id=>S.games.some(g=>g.id===id)).length;$('libExportSel').disabled=!n;$('libDeleteSel').disabled=!n;$('libExportSel').textContent=n?`Export selected (${n})`:'Export selected';$('libDeleteSel').textContent=n?`Delete selected (${n})`:'Delete selected'}
+function dupGame(g){const c=clone(g);c.id=rid();c.name=g.name+' (copy)';c.status='draft';c.starred=false;delete c.ranAt;delete c.ranDeduct;c.createdAt=c.updatedAt=Date.now();c.lines.forEach(l=>l.id=rid());S.games.push(c);saveSoon();return c}
+function deleteGames(ids){
+  const gone=S.games.filter(g=>ids.includes(g.id));if(!gone.length)return;
+  S.games=S.games.filter(g=>!ids.includes(g.id));ids.forEach(id=>libSel.delete(id));
+  if(G&&ids.includes(G.id)){G=null;openedSnapshot=null;S.currentId=S.games[0]?.id||null}
+  saveSoon();renderAll();
+  toast(gone.length>1?`Deleted ${gone.length} games`:`Deleted “${gone[0].name}”`,'Undo',()=>{S.games.push(...gone);saveSoon();renderAll()});
+}
+function importGames(file){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);let list=[];
+  if(Array.isArray(o.games))list=o.games;else if(Array.isArray(o.templates))list=o.templates;else if(Array.isArray(o))list=o;else if(o.lines||o.prizes)list=[o];
+  let n=0;for(const t of list){const g=blankGame();g.name=String(t.name||'Imported game');g.price=num(t.price)||10;g.tags=Array.isArray(t.tags)?t.tags.map(String):['imported'];g.notes=String(t.notes||'');
+    g.target=num(t.target)||S.settings.target;g.floor=num(t.floor)||S.settings.floor;
+    const src=t.lines||t.prizes||[];g.lines=src.map(p=>line({name:String(p.name||''),metal:METALS.some(m=>m[0]===p.metal)?p.metal:'none',oz:num(p.oz),cost:num(p.cost),value:num(p.value),spots:int(p.spots??p.slots),tier:TR[p.tier]!=null?p.tier:'base',invId:S.inventory.some(i=>i.id===p.invId)?p.invId:null}));
+    S.games.push(g);n++}
+  saveSoon();renderLibrary();toast(n?`Imported ${n} game${n>1?'s':''}`:'No games found in that file')}catch(e){toast('That file is not a game export')}};r.readAsText(file)}
+
+/* ================= inventory ================= */
+function renderInventory(){
+  const cs=$('invCat');const keep=cs.value;cs.length=1;CATS.forEach(c=>cs.append(h('option',{value:c},c)));cs.value=keep;
+  const q=$('invSearch').value.trim().toLowerCase(),cat=cs.value;
+  let rows=S.inventory.filter(it=>(!q||(it.name+' '+it.notes+' '+it.source+' '+it.category).toLowerCase().includes(q))&&(!cat||it.category===cat));
+  if(invSort.k){const k=invSort.k;rows=[...rows].sort((a,b)=>{let x,y;if(k==='value'){x=invValue(a);y=invValue(b)}else if(k==='name'||k==='category'){x=String(a[k]).toLowerCase();y=String(b[k]).toLowerCase()}else{x=num(a[k]);y=num(b[k])}return(x<y?-1:x>y?1:0)*invSort.d})}
+  const tb=$('invRows');tb.textContent='';
+  if(!rows.length)tb.append(h('tr',null,h('td',{colspan:13,class:'hint',style:'padding:20px'},S.inventory.length?'Nothing matches that search.':'Your inventory is empty. Add items here, or download the blank sheet, fill it in Excel or Google Sheets, and import it.')));
+  rows.forEach(it=>{
+    const set=(k,isNum)=>e=>{it[k]=isNum?num(e.target.value):e.target.value;saveSoon();invRecalc()};
+    const sel=(k,opts)=>h('select',{class:'cell',onchange:e=>{it[k]=e.target.value;saveSoon();renderInventory()}},opts.map(([v,t])=>h('option',{value:v,selected:it[k]===v},t)));
+    tb.append(h('tr',{'data-id':it.id},
+      h('td',null,h('input',{class:'cell',value:it.name,placeholder:'Item name',oninput:set('name'),style:'min-width:200px'})),
+      h('td',null,sel('category',CATS.map(c=>[c,c]))),
+      h('td',null,sel('metal',METALS)),
+      h('td',null,h('input',{class:'cell n',type:'number',step:'0.001',min:0,value:it.oz,oninput:set('oz',true)})),
+      h('td',null,h('input',{class:'cell n',type:'number',step:1,value:it.qty,oninput:set('qty',true)})),
+      h('td',null,h('input',{class:'cell n',type:'number',step:'0.01',min:0,value:it.cost,oninput:set('cost',true)})),
+      h('td',null,h('input',{class:'cell n',type:'number',step:'0.01',min:0,value:it.value,title:'Market value each',oninput:set('value',true)})),
+      h('td',{class:'r num melt'}),h('td',{class:'r num com'}),h('td',{class:'r num free'}),
+      h('td',null,h('div',{style:'display:flex;gap:4px'},h('input',{class:'cell',value:it.source,placeholder:'Source',oninput:set('source'),style:'min-width:70px'}),h('input',{class:'cell',type:'date',value:it.date,oninput:set('date'),style:'width:120px'}))),
+      h('td',null,h('input',{class:'cell',value:it.notes,placeholder:'Notes',oninput:set('notes'),style:'min-width:140px'})),
+      h('td',null,h('button',{class:'icon-btn',title:'Delete item',onclick:()=>{const uses=S.games.filter(g=>g.lines.some(l=>l.invId===it.id)).length;const i=S.inventory.indexOf(it);
+        const doDel=()=>{S.inventory.splice(i,1);S.games.forEach(g=>g.lines.forEach(l=>{if(l.invId===it.id){Object.assign(l,{name:it.name,metal:it.metal,oz:num(it.oz),cost:num(it.cost),value:+invValue(it).toFixed(2),invId:null})}}));saveSoon();renderInventory();toast('Deleted '+(it.name||'item'))};
+        if(uses)confirmDlg('Delete “'+it.name+'”?',`${uses} game${uses>1?'s use':' uses'} this item. Those lines keep their current numbers but stop updating from inventory.`,'Delete',doDel);else doDel()}},icon('trash')))));
+  });
+  invRecalc();
+}
+function invRecalc(){
+  $('invRows').querySelectorAll('tr[data-id]').forEach(tr=>{const it=S.inventory.find(x=>x.id===tr.dataset.id);if(!it)return;const c=committed(it.id);
+    tr.querySelector('.melt').textContent=it.metal==='none'?'—':money(invMelt(it));
+    tr.querySelector('.com').textContent=c||'—';const fr=num(it.qty)-c;const f=tr.querySelector('.free');f.textContent=fr;f.style.color=fr<0?'var(--bad)':fr===0?'var(--warn)':''});
+  let qty=0,cost=0,val=0,melt=0,ag=0,au=0,pt=0;S.inventory.forEach(it=>{const q=num(it.qty);qty+=q;cost+=q*num(it.cost);val+=q*invValue(it);melt+=q*invMelt(it);if(it.metal==='silver')ag+=q*num(it.oz);if(it.metal==='gold')au+=q*num(it.oz);if(it.metal==='platinum')pt+=q*num(it.oz)});
+  const sm=$('invSummary');sm.textContent='';const box=(v,l,s)=>sm.append(h('div',{class:'m'},h('b',{class:'num'},v),h('span',null,l),s?h('small',null,s):null));
+  box(qty,'Units on hand',S.inventory.length+' line items');box(money(cost),'Total cost basis');box(money(val),'Market value',(val-cost>=0?'+':'−')+money(Math.abs(val-cost))+' vs cost');box(money(melt),'Melt value','at today\'s spot');
+  // your cost per oz vs live spot
+  const costOf=m=>S.inventory.filter(it=>it.metal===m&&num(it.oz)>0).reduce((a,it)=>{const q=num(it.qty);a.c+=q*num(it.cost);a.o+=q*num(it.oz);return a},{c:0,o:0});
+  const cmp=(m,k,label)=>{const x=costOf(m);const sp=S.spot[k];if(!x.o){sm.append(h('div',{class:'m'},h('b',{class:'num'},money(sp)),h('span',null,label+' spot now'),sparkline(k,7)));return}
+    const per=x.c/x.o,prem=per/sp-1;sm.append(h('div',{class:'m '+(prem>0.25?'warn':''),title:'Your total cost for '+m+' items ÷ total fine ounces, compared with live spot'},
+      h('b',{class:'num'},money(per)+'/oz'),h('span',null,'Your '+m+' cost vs spot'),h('small',null,`Spot ${money(sp)} · you paid ${prem>=0?'+':'−'}${pct(Math.abs(prem),1)} ${prem>=0?'over':'under'} · ${ozf(x.o)} oz (${money(x.o*sp)} melt)`),sparkline(k,7)))};
+  cmp('silver','ag','Silver');cmp('gold','au','Gold');
+  const ft=$('invFoot');ft.textContent='';ft.append(h('td',{colspan:4},'Totals'),h('td',{class:'r num'},qty),h('td',{class:'r num'},money(cost)),h('td',{class:'r num'},money(val)),h('td',{colspan:6}));
+}
+const CSV_COLS=['name','category','metal','oz','qty','cost','value','source','date','notes'];
+function toCSV(rows){const esc=v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return[CSV_COLS.join(','),...rows.map(r=>CSV_COLS.map(c=>esc(r[c])).join(','))].join('\n')}
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()!==''))}
+function importCSV(file){const r=new FileReader();r.onload=()=>{try{const rows=parseCSV(r.result);if(rows.length<2)throw 0;const hd=rows[0].map(x=>x.trim().toLowerCase());
+  const idx=k=>hd.indexOf(k);let added=0,updated=0;
+  for(const row of rows.slice(1)){const g=k=>{const i=idx(k);return i>=0?(row[i]||'').trim():''};const name=g('name');if(!name)continue;
+    const metal=METALS.some(m=>m[0]===g('metal').toLowerCase())?g('metal').toLowerCase():(/gold/i.test(name)?'gold':/silver|morgan|dime|quarter|half|eagle/i.test(name)?'silver':'none');
+    const data={name,category:CATS.includes(g('category'))?g('category'):(metal==='gold'?'Gold bullion':metal==='silver'?'Silver bullion':'Other'),metal,oz:num(g('oz')),qty:num(g('qty')),cost:num(g('cost')),value:num(g('value')),source:g('source'),date:g('date'),notes:g('notes')};
+    const ex=S.inventory.find(x=>x.name.toLowerCase()===name.toLowerCase());if(ex){Object.assign(ex,data);updated++}else{S.inventory.push(invItem(data));added++}}
+  saveSoon();renderInventory();toast(`Imported: ${added} new, ${updated} updated`)}catch(e){toast('Could not read that CSV. Use the blank sheet as a guide.')}};r.readAsText(file)}
+
+/* ================= settings ================= */
+function renderSettings(){
+  const f=S.settings.fees;$('sComm').value=f.commission;$('sProc').value=f.processingPct;$('sFlat').value=f.processingFlat;$('sSup').value=f.supplies;$('sShip').value=f.shipCover;renderFeeHelp();$('sTarget').value=S.settings.target;$('sFloor').value=S.settings.floor;
+  $('spAg').value=S.spot.ag;$('spAu').value=S.spot.au;$('spPt').value=S.spot.pt;$('spAuto').checked=!!S.settings.autoSpot;
+  $('spotInfo').textContent=S.spot.updatedAt?`Last updated ${new Date(S.spot.updatedAt).toLocaleString()} from ${S.spot.source}. Spot only drives melt values and the cost-vs-spot comparisons. Your cost and market value never change with spot.`:'Spot has not been fetched yet. Press Refresh now, or type prices in.';
+  $('fileLink').hidden=!fsaOK();$('fileOpen').hidden=!fsaOK();
+  $('fileInfo').textContent=!fsaOK()?'This browser cannot link files. Open the app in Chrome or Edge, or use Download full backup.':fileHandle?(fileOk?`Linked to ${fileHandle.name}. Every change is written there too.`:`Linked to ${fileHandle.name}, but Chrome needs your OK again. Press Reconnect data file.`):'No data file linked. Recommended: save it in your OneDrive folder.';
+  $('fileReconnect').hidden=!(fileHandle&&!fileOk);
+  $('countsInfo').textContent=`${S.games.length} games · ${S.inventory.length} inventory items · about ${(JSON.stringify(S).length/1024).toFixed(0)} KB`;
+}
+const COMM_TIERS=[['Base',4],['$15K+',3.9],['$35K+',3.8],['$50K+',3.7],['$100K+',3.6],['$250K+',3.55],['$500K+',3.5],['Other categories',8]];
+function renderFeeHelp(){
+  const f=S.settings.fees;const box=$('commChips');box.textContent='';
+  COMM_TIERS.forEach(([l,v])=>box.append(h('button',{class:'btn sm'+(num(f.commission)===v?' primary':''),title:l==='Other categories'?'Standard rate outside Coins & Money':'Coins & Money, '+l+' in 4-week sales',onclick:()=>{f.commission=v;$('sComm').value=v;saveSoon();renderFeeHelp()}},`${l} · ${v}%`)));
+  const p=25;const c=p*num(f.commission)/100,pr=p*num(f.processingPct)/100+num(f.processingFlat),o=num(f.supplies)+num(f.shipCover);
+  $('feeExample').textContent=`Example: on a $${p} spin you pay ${money(c)} commission + ${money(pr)} processing + ${money(o)} supplies/shipping = ${money(c+pr+o)} (${pct((c+pr+o)/p)}). You keep ${money(p-c-pr-o)} before the prize.`;
+}
+function bindSettings(){
+  const f=S.settings.fees;const on=(id,fn)=>$(id).addEventListener('input',e=>{fn(e.target);saveSoon();if(!$('view-builder').hidden)recalc()});
+  on('sComm',t=>S.settings.fees.commission=num(t.value));on('sProc',t=>S.settings.fees.processingPct=num(t.value));on('sFlat',t=>S.settings.fees.processingFlat=num(t.value));on('sSup',t=>S.settings.fees.supplies=num(t.value));on('sShip',t=>S.settings.fees.shipCover=num(t.value));
+  ['sComm','sProc','sFlat','sSup','sShip'].forEach(id=>$(id).addEventListener('input',renderFeeHelp));
+  on('sTarget',t=>S.settings.target=num(t.value));on('sFloor',t=>S.settings.floor=num(t.value));
+  const sp=(id,k)=>$(id).addEventListener('change',e=>{S.spot[k]=num(e.target.value);S.spot.source='manual entry';S.spot.updatedAt=Date.now();saveSoon();renderTicker()});
+  sp('spAg','ag');sp('spAu','au');sp('spPt','pt');
+  $('spAuto').addEventListener('change',e=>{S.settings.autoSpot=e.target.checked;saveSoon()});
+  $('spotRefresh').addEventListener('click',()=>refreshSpot(true).then(renderSettings));
+  $('fileLink').addEventListener('click',async()=>{try{const hnd=await window.showSaveFilePicker({suggestedName:'surprise-set-data.json',types:[{description:'Surprise Set Builder data',accept:{'application/json':['.json']}}]});fileHandle=hnd;fileOk=true;await idb.set('fileHandle',hnd);await saveNow();renderSettings();toast('Data file linked')}catch(e){if(e.name!=='AbortError')toast('Could not link that file')}});
+  $('fileReconnect').addEventListener('click',async()=>{try{const p=await fileHandle.requestPermission({mode:'readwrite'});fileOk=p==='granted';if(fileOk){await saveNow();toast('Reconnected')}renderSettings()}catch(e){toast('Could not reconnect. Link the file again.')}});
+  $('fileOpen').addEventListener('click',async()=>{try{const[hnd]=await window.showOpenFilePicker({types:[{description:'Surprise Set Builder data',accept:{'application/json':['.json']}}]});const txt=await(await hnd.getFile()).text();const o=JSON.parse(txt);if(!o||!Array.isArray(o.games))throw 0;
+    confirmDlg('Load this data file?',`It has ${o.games.length} games and ${(o.inventory||[]).length} inventory items. It replaces what is in the app now (download a backup first if unsure).`,'Load it',async()=>{const p=await hnd.requestPermission({mode:'readwrite'}).catch(()=>'denied');S=migrate(o);G=null;openedSnapshot=null;fileHandle=hnd;fileOk=p==='granted';await idb.set('fileHandle',hnd);bindSettingsValues();saveNow();renderAll();toast('Data file loaded')})}catch(e){if(e&&e.name!=='AbortError')toast('That file is not Surprise Set Builder data')}});
+  $('backupOut').addEventListener('click',()=>{download(`surprise-set-backup-${stamp()}.json`,JSON.stringify(S,null,1));toast('Backup downloaded')});
+  $('backupIn').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(!file)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.games))throw 0;
+    confirmDlg('Restore this backup?',`It has ${o.games.length} games and ${(o.inventory||[]).length} inventory items, and replaces everything in the app now.`,'Restore',()=>{S=migrate(o);G=null;openedSnapshot=null;saveNow();renderAll();toast('Backup restored')})}catch(err){toast('That file is not a full backup. To add games, use Import games in Library.')}};r.readAsText(file)});
+}
+function bindSettingsValues(){}
+
+/* ================= dialogs / toast ================= */
+function openDialog(title,body,actions){const d=$('dlg');$('dlgTitle').textContent=title;const b=$('dlgBody');b.textContent='';b.append(...[].concat(body));const a=$('dlgActs');a.textContent='';
+  actions.forEach(([label,fn,cls])=>a.append(h('button',{class:'btn '+(cls||''),onclick:()=>{const keep=fn&&fn()===false;if(!keep)d.close()}},label)));if(!d.open)d.showModal()}
+function confirmDlg(title,text,label,fn){openDialog(title,[h('p',{style:'margin:0'},text)],[['Cancel',null],[label,fn,'danger']])}
+let toastT;function toast(msg,actLabel,act){const t=$('toast');$('toastMsg').textContent=msg;const b=$('toastAct');b.hidden=!actLabel;b.textContent=actLabel||'';b.onclick=()=>{t.classList.remove('show');act&&act()};t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),actLabel?6000:2400)}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){toast('Copy blocked. Select the text and press Ctrl+C.')}}
+
+/* ================= wiring ================= */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.view)));
+window.addEventListener('hashchange',()=>go(cur()));
+$('gName').addEventListener('input',e=>{G.name=e.target.value;touch()});
+$('gStatus').addEventListener('change',e=>{G.status=e.target.value;touch();recalc()});
+$('gPrice').addEventListener('input',e=>{G.price=num(e.target.value);touch();recalc()});
+$('gTarget').addEventListener('input',e=>{G.target=num(e.target.value);touch();recalc()});
+$('gFloor').addEventListener('input',e=>{G.floor=num(e.target.value);touch();recalc()});
+$('gNotes').addEventListener('input',e=>{G.notes=e.target.value;touch()});
+$('tagInput').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===',')&&e.target.value.trim()){e.preventDefault();const t=e.target.value.trim().toLowerCase().replace(/,/g,'');if(!G.tags.includes(t))G.tags.push(t);e.target.value='';renderTags();touch()}else if(e.key==='Backspace'&&!e.target.value&&G.tags.length){G.tags.pop();renderTags();touch()}});
+$('pMinus').addEventListener('click',e=>{G.price=Math.max(0,num(G.price)-(e.shiftKey?5:1));$('gPrice').value=G.price;touch();recalc()});
+$('pPlus').addEventListener('click',e=>{G.price=num(G.price)+(e.shiftKey?5:1);$('gPrice').value=G.price;touch();recalc()});
+$('showBullion').addEventListener('change',e=>{$('sheetCard').classList.toggle('bulk-off',!e.target.checked)});
+$('board').addEventListener('mouseover',e=>{const q=e.target.closest('.sq');if(q)focusLine(q.dataset.l)});
+$('board').addEventListener('mouseleave',()=>focusLine(null));
+$('board').addEventListener('click',e=>{const q=e.target.closest('.sq');if(!q)return;const tr=$('lines').querySelector('tr[data-id="'+q.dataset.l+'"]');if(tr){tr.scrollIntoView({block:'center',behavior:'smooth'});tr.querySelector('.sstep input')?.focus()}});
+$('btnAddLine').addEventListener('click',()=>{G.lines.push(line({color:nextColor(G)}));touch();renderLines();recalc();const ins=$('lines').querySelectorAll('tr[data-id] td:nth-child(2) input');$('sheetCard').scrollIntoView({block:'nearest'});ins[ins.length-1]?.focus()});
+$('btnFromInv').addEventListener('click',()=>{
+  if(!S.inventory.length){openDialog('No inventory yet',[h('p',{style:'margin:0'},'Add items on the Inventory tab first. Lines linked to inventory track stock and reprice with spot.')],[['Close',null],['Go to Inventory',()=>go('inventory'),'primary']]);return}
+  const search=h('input',{class:'in',placeholder:'Search inventory…'});const list=h('div',{class:'picklist'});
+  const draw=()=>{list.textContent='';const q=search.value.toLowerCase();S.inventory.filter(it=>!q||it.name.toLowerCase().includes(q)).forEach(it=>{const free=num(it.qty)-committed(it.id,G.id)-G.lines.filter(l=>l.invId===it.id).reduce((s,l)=>s+int(l.spots),0);
+    list.append(h('button',{class:'pick',onclick:()=>{G.lines.push(line({color:nextColor(G),invId:it.id,tier:invValue(it)>=num(G.price)*10?'chase':invValue(it)>=num(G.price)?'hit':'base',spots:1}));touch();renderLines();recalc();toast('Added '+it.name)}},h('span',null,it.name,h('div',{class:'hint'},it.category+(it.metal!=='none'?' · '+ozf(num(it.oz))+' oz '+it.metal:''))),h('span',{class:'num'},money(invValue(it))),h('span',{class:'chip '+(free>0?'good':'bad')},free+' free')))})};
+  search.addEventListener('input',draw);draw();openDialog('Add from inventory',[search,list,h('p',{class:'hint',style:'margin:0'},'Click an item to add it as a line. Click again to add another line, or raise the spots on the line.')],[['Done',null,'primary']]);setTimeout(()=>search.focus(),50);
+});
+$('btnFill').addEventListener('click',()=>{const target=int($('fillTo').value);const l=G.lines.find(x=>x.id===$('fillWith').value);if(!l||!target){toast('Enter a spot count and pick a line');return}
+  const others=G.lines.reduce((s,x)=>s+(x===l?0:int(x.spots)),0);const need=target-others;if(need<0){toast(`Other lines already use ${others} spots`);return}l.spots=need;touch();renderLines();recalc();toast(`${resolve(l).name||'Line'} set to ${need} spots`)});
+$('btnListing').addEventListener('click',()=>{const{items,desc}=listingText();const t1=h('textarea',{class:'in',readonly:true,style:'min-height:160px'});t1.value=items;const t2=h('textarea',{class:'in',readonly:true});t2.value=desc;
+  openDialog('Copy for Whatnot',[h('div',{class:'lbl'},'Surprise set items (name × quantity)'),t1,h('button',{class:'btn',onclick:()=>copy(items)},'Copy items'),h('div',{class:'lbl'},'Show description / chat pin'),t2,h('button',{class:'btn',onclick:()=>copy(desc)},'Copy description')],[['Close',null,'primary']])});
+$('btnNewGame').addEventListener('click',()=>{const g=blankGame();S.games.push(g);openGame(g);$('gName').select()});
+$('libNew').addEventListener('click',()=>{const g=blankGame();S.games.push(g);openGame(g);$('gName').select()});
+$('btnDup').addEventListener('click',()=>{const c=dupGame(G);openGame(c);toast('Now editing the copy')});
+$('btnRevert').addEventListener('click',()=>{if(!openedSnapshot)return;confirmDlg('Revert this game?','Puts the game back the way it was when you opened it.','Revert',()=>{const i=S.games.indexOf(G);const r=clone(openedSnapshot);S.games[i]=r;G=r;saveSoon();renderBuilder();toast('Reverted')})});
+$('btnRun').addEventListener('click',()=>{const a=analyze(G);const ded=a.L.filter(l=>l.linked).map(l=>({invId:l.item.id,name:l.name,n:int(l.spots)}));
+  const body=[h('p',{style:'margin:0'},ded.length?'These come out of inventory:':'No lines are linked to inventory. The game will just be marked as ran.'),ded.length?h('ul',{style:'margin:0;padding-left:18px'},ded.map(d=>h('li',null,`${d.name} − ${d.n}`))):null];
+  openDialog('Mark “'+G.name+'” as ran?',body,[['Cancel',null],['Mark as ran',()=>{ded.forEach(d=>{const it=S.inventory.find(x=>x.id===d.invId);if(it)it.qty=num(it.qty)-d.n});G.status='ran';G.ranAt=Date.now();G.ranDeduct=ded;touch();fillGameFields();recalc();toast('Inventory updated')},'primary']])});
+$('btnUnrun').addEventListener('click',()=>confirmDlg('Undo this run?','Puts the units back into inventory and sets the game back to Ready.','Undo run',()=>{(G.ranDeduct||[]).forEach(d=>{const it=S.inventory.find(x=>x.id===d.invId);if(it)it.qty=num(it.qty)+d.n});G.status='ready';delete G.ranDeduct;delete G.ranAt;touch();fillGameFields();recalc();toast('Units put back')}));
+document.querySelectorAll('#view-builder th.sortable').forEach(th=>{let dir=1;th.addEventListener('click',()=>{const k=th.dataset.sort;dir=-dir;G.lines.sort((a,b)=>{const x=resolve(a),y=resolve(b);let u,v;if(k==='tier'){u=TR[a.tier];v=TR[b.tier]}else if(k==='name'){u=x.name.toLowerCase();v=y.name.toLowerCase()}else if(k==='spots'){u=int(a.spots);v=int(b.spots)}else{u=x[k];v=y[k]}return(u<v?-1:u>v?1:0)*dir});touch();renderLines();recalc()})});
+['libSearch','libTag','libStatus','libSort'].forEach(id=>$(id).addEventListener(id==='libSearch'?'input':'change',renderLibrary));
+$('libAll').addEventListener('change',e=>{document.querySelectorAll('#libRows input[type=checkbox]').forEach(cb=>{cb.checked=e.target.checked;cb.dispatchEvent(new Event('change'))})});
+$('libExportSel').addEventListener('click',()=>{const gs=S.games.filter(g=>libSel.has(g.id));download(`surprise-set-games-${stamp()}.json`,JSON.stringify({app:'surprise-set-builder',kind:'games',exportedAt:new Date().toISOString(),games:gs},null,1));toast(`Exported ${gs.length} games`)});
+$('libDeleteSel').addEventListener('click',()=>{const ids=[...libSel].filter(id=>S.games.some(g=>g.id===id));confirmDlg(`Delete ${ids.length} games?`,'You can undo right after from the message at the bottom.','Delete',()=>deleteGames(ids))});
+$('libImport').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importGames(f)});
+$('invSearch').addEventListener('input',renderInventory);$('invCat').addEventListener('change',renderInventory);
+$('invAdd').addEventListener('click',()=>{S.inventory.unshift(invItem({}));$('invSearch').value='';$('invCat').value='';saveSoon();renderInventory();$('invRows').querySelector('input')?.focus()});
+$('invCsvOut').addEventListener('click',()=>{download(`inventory-${stamp()}.csv`,toCSV(S.inventory),'text/csv');toast('Inventory CSV downloaded')});
+$('invCsvIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importCSV(f)});
+$('invBlank').addEventListener('click',()=>{download('inventory-sheet-blank.csv',toCSV([{name:'1 oz American Silver Eagle',category:'Silver bullion',metal:'silver',oz:1,qty:20,cost:52,value:58,source:'APMEX',date:stamp(),notes:'example row: replace or delete'}]),'text/csv');toast('Blank sheet downloaded')});
+document.querySelectorAll('#view-inventory th.sortable').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.isort;invSort.d=invSort.k===k?-invSort.d:1;invSort.k=k;renderInventory()}));
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow();toast('Saved')}});
+
+/* ================= boot ================= */
+/*BUNDLED-START*/const BUNDLED={"games":[{"id":"bundle-morgan-200","status":"draft","name":"Morgan Madness 200 (20 Morgans, no gold)","price":10,"target":30,"floor":70,"tags":["morgans","silver","no-gold","200-spot"],"notes":"Costs from your 102-spot game 'The Big Game Tonight' (gold removed); Morgans at your $36. Fill mix tuned for ~25% margin at a $10 average spin (auction-style). That game had one number per prize, so market value = cost for fill - raise market values in the Builder for a true buyer-return figure.","lines":[{"name":"Morgan Silver Dollar","metal":"silver","oz":0.7734,"cost":36,"value":45,"spots":20,"tier":"chase"},{"name":"Slabbed Morgan","metal":"silver","oz":0.7734,"cost":70,"value":70,"spots":2,"tier":"chase"},{"name":"1/4 oz Silver","metal":"silver","oz":0.25,"cost":20,"value":20,"spots":2,"tier":"mid"},{"name":"Silver Dime","metal":"silver","oz":0.0723,"cost":4,"value":4,"spots":33,"tier":"base"},{"name":"Mint Set","metal":"none","oz":0,"cost":4,"value":4,"spots":17,"tier":"mid"},{"name":"Unc Penny Roll","metal":"none","oz":0,"cost":3,"value":3,"spots":13,"tier":"base"},{"name":"Silver Certificate Dollar","metal":"none","oz":0,"cost":2.5,"value":2.5,"spots":11,"tier":"base"},{"name":"1 Gram Silver Bar","metal":"silver","oz":0.0322,"cost":4,"value":4,"spots":7,"tier":"base"},{"name":"2005 P BU Unc Buffalo Nickel","metal":"none","oz":0,"cost":0.4,"value":0.4,"spots":67,"tier":"base"},{"name":"Eisenhower (Clad)","metal":"none","oz":0,"cost":1.1,"value":1.1,"spots":28,"tier":"base"}],"starred":true},{"id":"bundle-morgan-250","status":"draft","name":"Morgan Madness 250 (20 Morgans, no gold)","price":10,"target":30,"floor":70,"tags":["morgans","silver","no-gold","250-spot"],"notes":"Costs from your 102-spot game 'The Big Game Tonight' (gold removed); Morgans at your $36. Fill mix tuned for ~25% margin at a $10 average spin (auction-style). That game had one number per prize, so market value = cost for fill - raise market values in the Builder for a true buyer-return figure.","lines":[{"name":"Morgan Silver Dollar","metal":"silver","oz":0.7734,"cost":36,"value":45,"spots":20,"tier":"chase"},{"name":"Slabbed Morgan","metal":"silver","oz":0.7734,"cost":70,"value":70,"spots":2,"tier":"chase"},{"name":"1/4 oz Silver","metal":"silver","oz":0.25,"cost":20,"value":20,"spots":2,"tier":"mid"},{"name":"1 oz Silver","metal":"silver","oz":1,"cost":75,"value":75,"spots":2,"tier":"hit"},{"name":"0.7 oz Silver Franc","metal":"silver","oz":0.7,"cost":50,"value":50,"spots":1,"tier":"hit"},{"name":"Silver Dime","metal":"silver","oz":0.0723,"cost":4,"value":4,"spots":45,"tier":"base"},{"name":"Mint Set","metal":"none","oz":0,"cost":4,"value":4,"spots":22,"tier":"mid"},{"name":"Unc Penny Roll","metal":"none","oz":0,"cost":3,"value":3,"spots":18,"tier":"base"},{"name":"Silver Certificate Dollar","metal":"none","oz":0,"cost":2.5,"value":2.5,"spots":15,"tier":"base"},{"name":"1 Gram Silver Bar","metal":"silver","oz":0.0322,"cost":4,"value":4,"spots":9,"tier":"base"},{"name":"2005 P BU Unc Buffalo Nickel","metal":"none","oz":0,"cost":0.4,"value":0.4,"spots":81,"tier":"base"},{"name":"Eisenhower (Clad)","metal":"none","oz":0,"cost":1.1,"value":1.1,"spots":33,"tier":"base"}]},{"id":"bundle-morgan-300","status":"draft","name":"Morgan Madness 300 (20 Morgans, no gold)","price":10,"target":30,"floor":70,"tags":["morgans","silver","no-gold","300-spot"],"notes":"Costs from your 102-spot game 'The Big Game Tonight' (gold removed); Morgans at your $36. Fill mix tuned for ~25% margin at a $10 average spin (auction-style). That game had one number per prize, so market value = cost for fill - raise market values in the Builder for a true buyer-return figure.","lines":[{"name":"Morgan Silver Dollar","metal":"silver","oz":0.7734,"cost":36,"value":45,"spots":20,"tier":"chase"},{"name":"Slabbed Morgan","metal":"silver","oz":0.7734,"cost":70,"value":70,"spots":2,"tier":"chase"},{"name":"1/4 oz Silver","metal":"silver","oz":0.25,"cost":20,"value":20,"spots":2,"tier":"mid"},{"name":"1 oz Silver","metal":"silver","oz":1,"cost":75,"value":75,"spots":2,"tier":"hit"},{"name":"Limited Edition Colorized Tortuga 1 oz (500 minted)","metal":"silver","oz":1,"cost":80,"value":80,"spots":1,"tier":"chase"},{"name":"0.7 oz Silver Franc","metal":"silver","oz":0.7,"cost":50,"value":50,"spots":1,"tier":"hit"},{"name":"Silver Dime","metal":"silver","oz":0.0723,"cost":4,"value":4,"spots":73,"tier":"base"},{"name":"Mint Set","metal":"none","oz":0,"cost":4,"value":4,"spots":36,"tier":"mid"},{"name":"Unc Penny Roll","metal":"none","oz":0,"cost":3,"value":3,"spots":29,"tier":"base"},{"name":"Silver Certificate Dollar","metal":"none","oz":0,"cost":2.5,"value":2.5,"spots":24,"tier":"base"},{"name":"1 Gram Silver Bar","metal":"silver","oz":0.0322,"cost":4,"value":4,"spots":14,"tier":"base"},{"name":"2005 P BU Unc Buffalo Nickel","metal":"none","oz":0,"cost":0.4,"value":0.4,"spots":68,"tier":"base"},{"name":"Eisenhower (Clad)","metal":"none","oz":0,"cost":1.1,"value":1.1,"spots":28,"tier":"base"}]},{"id":"bundle-the-return","name":"The Return (12/5 - actual results)","price":9.62,"status":"ran","tags":["ran","results","105-spot"],"notes":"Rebuilt from the 105 Whatnot orders of 12/5/2026. Sold $1,010 (avg $9.62), payout $905.83, your prize cost $550. Per-prize costs are NOT real: the $550 total is split by what each prize sold for. Market value = cost. Full results in games/2026-12-05 The Return.","lines":[{"name":"Morgan Silver Dollar","metal":"silver","oz":0.7734,"cost":5.99,"value":5.99,"spots":3,"tier":"chase"},{"name":"1/4 Florida ALPHA Goldback","metal":"gold","oz":0.00025,"cost":5.45,"value":5.45,"spots":10,"tier":"hit"},{"name":"Silver Mexican Peso","metal":"silver","oz":0,"cost":5.55,"value":5.55,"spots":5,"tier":"mid"},{"name":"Slabbed / graded coin","metal":"none","oz":0,"cost":4.9,"value":4.9,"spots":10,"tier":"mid"},{"name":"Silver minor / world silver","metal":"silver","oz":0,"cost":5.24,"value":5.24,"spots":8,"tier":"mid"},{"name":"Mint or proof set","metal":"none","oz":0,"cost":4.6,"value":4.6,"spots":11,"tier":"base"},{"name":"Penny roll","metal":"none","oz":0,"cost":4.63,"value":4.63,"spots":4,"tier":"base"},{"name":"1 oz Copper Round","metal":"none","oz":0,"cost":4.78,"value":4.78,"spots":13,"tier":"base"},{"name":"1851 US Braided Large Cent","metal":"none","oz":0,"cost":3.27,"value":3.27,"spots":1,"tier":"mid"},{"name":"Clad PROOF Roosevelt Dime","metal":"none","oz":0,"cost":5.01,"value":5.01,"spots":20,"tier":"base"},{"name":"Historic World Coin in Flip","metal":"none","oz":0,"cost":6.21,"value":6.21,"spots":20,"tier":"base"}]},{"id":"bundle-big-game-tonight","name":"The Big Game Tonight (your 102-spot game)","price":10,"status":"draft","tags":["uploaded","102-spot","gold"],"notes":"Your original game from the first screenshot. It had one number per prize, used here as both cost and market value.","lines":[{"name":"LAST HIT GOLD!!!","metal":"gold","oz":0,"cost":150,"value":150,"spots":2,"tier":"chase"},{"name":"1 oz Silver!","metal":"silver","oz":1,"cost":75,"value":75,"spots":2,"tier":"hit"},{"name":"Morgans!","metal":"silver","oz":0.7734,"cost":67.01,"value":67.01,"spots":2,"tier":"hit"},{"name":"Slabbed Morgans!","metal":"silver","oz":0.7734,"cost":70,"value":70,"spots":2,"tier":"hit"},{"name":"Limited Edition Colorized Tortuga 1 oz (500 minted)","metal":"silver","oz":1,"cost":80,"value":80,"spots":1,"tier":"chase"},{"name":"0.7 oz Silver Franc!","metal":"silver","oz":0.7,"cost":50,"value":50,"spots":1,"tier":"hit"},{"name":"Silver Dime!","metal":"silver","oz":0.0723,"cost":4,"value":4,"spots":26,"tier":"base"},{"name":"2005 P BU Unc Buffalo Nickel","metal":"none","oz":0,"cost":0.4,"value":0.4,"spots":30,"tier":"base"},{"name":"Mint Sets!!","metal":"none","oz":0,"cost":4,"value":4,"spots":10,"tier":"mid"},{"name":"Unc Penny Rolls!","metal":"none","oz":0,"cost":3,"value":3,"spots":6,"tier":"base"},{"name":"1/4 oz Silver!","metal":"silver","oz":0.25,"cost":20,"value":20,"spots":2,"tier":"mid"},{"name":"Eisenhower (Clad)","metal":"none","oz":0,"cost":1.1,"value":1.1,"spots":10,"tier":"base"},{"name":"Silver Cert Dollar!","metal":"none","oz":0,"cost":2.5,"value":2.5,"spots":4,"tier":"base"},{"name":"Cook Island Limited Edition Gold MS70","metal":"gold","oz":0,"cost":50,"value":50,"spots":1,"tier":"chase"},{"name":"1 Gram Silver Bar","metal":"silver","oz":0.0322,"cost":4,"value":4,"spots":3,"tier":"base"}]}]}.games;/*BUNDLED-END*/
+function migrate(o){const d=DEFAULT_STATE();const s=Object.assign(d,o||{});s.settings=Object.assign(DEFAULT_STATE().settings,o?.settings||{});s.settings.fees=Object.assign(DEFAULT_STATE().settings.fees,o?.settings?.fees||{});if(!o?.settings?.feesV2){if(num(s.settings.fees.commission)===8)s.settings.fees.commission=4;s.settings.feesV2=true}s.spot=Object.assign(DEFAULT_STATE().spot,o?.spot||{});s.spotHistory=Array.isArray(o?.spotHistory)?o.spotHistory:[];
+  s.games=(s.games||[]).map(g=>Object.assign(blankGame(),g,{lines:(g.lines||[]).map(l=>line(l))}));s.inventory=(s.inventory||[]).map(i=>{const it=invItem(i);if(it.pricing==='spot'){it.value=+(num(it.oz)*num(s.spot[SPOTKEY[it.metal]]||0)*(1+num(it.premium)/100)).toFixed(2)}delete it.pricing;delete it.premium;return it});return s}
+(async()=>{
+  let raw=null;
+  try{await idb.open();raw=await idb.get('state');fileHandle=await idb.get('fileHandle')||null}catch(e){}
+  if(!raw){try{raw=localStorage.getItem('bbb.state')||localStorage.getItem('bbb.state.mirror')}catch(e){}}
+  if(raw){try{S=migrate(JSON.parse(raw))}catch(e){S=DEFAULT_STATE()}}
+  if(fileHandle){try{fileOk=(await fileHandle.queryPermission({mode:'readwrite'}))==='granted'}catch(e){fileOk=false}}
+  if(!S.games.length){const st=starterGames();st.forEach(({g})=>S.games.push(g));S.currentId=S.games[0].id}
+  {const seen=S.bundled||(S.bundled=[]);let first=null;for(const b of BUNDLED.slice().reverse()){if(seen.includes(b.id))continue;seen.push(b.id);if(S.games.some(g=>g.id===b.id))continue;const g=Object.assign(blankGame(),b,{lines:b.lines.map(l=>line(l))});ensureColors&&ensureColors(g);S.games.unshift(g);first=g}if(first){S.currentId=first.id;saveSoon()}}
+  bindSettings();renderTicker();updatePill();go(cur());
+  if(S.settings.autoSpot){if(Date.now()-(S.spot.updatedAt||0)>5*60000)refreshSpot(false);setInterval(()=>{if(S.settings.autoSpot)refreshSpot(false)},10*60000)}
+  setInterval(renderTicker,60000);
+})();
+})();
+</script>
+</body>
+</html>
