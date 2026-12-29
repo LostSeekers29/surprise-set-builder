@@ -1,6 +1,0 @@
-# Exports can contain seller and inventory details. Keep real data out of Git.
-surprise-set-*.json
-inventory-*.csv
-local-data/
-.DS_Store
-Thumbs.db
