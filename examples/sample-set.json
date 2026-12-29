@@ -1,0 +1,14 @@
+{
+  "app": "surprise-set-builder",
+  "kind": "games",
+  "games": [
+    {
+      "name": "Moonlight Medals",
+      "lines": [
+        { "name": "Eclipse medal", "spots": 1 },
+        { "name": "Crescent medal", "spots": 3 },
+        { "name": "Starlight medal", "spots": 6 }
+      ]
+    }
+  ]
+}
