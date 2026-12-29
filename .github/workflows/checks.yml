@@ -1,0 +1,38 @@
+name: Builder checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the app and spot report
+        run: node --test
+      - name: Check fresh browser startup with offline prices
+        run: |
+          chrome=(google-chrome --headless --disable-gpu --disable-dev-shm-usage --no-first-run --hide-scrollbars --host-resolver-rules="MAP * ~NOTFOUND" --virtual-time-budget=5000 --window-size=1440,930)
+          "${chrome[@]}" --dump-dom "file://$PWD/index.html" > "$RUNNER_TEMP/builder.html"
+          grep -E 'id="kSpots"[^>]*>75</b>' "$RUNNER_TEMP/builder.html"
+          "${chrome[@]}" --screenshot="$RUNNER_TEMP/builder.png" "file://$PWD/index.html"
+      - name: Preserve the sample screen for release review
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: starter-preview
+          path: ${{ runner.temp }}/builder.png
+          retention-days: 3
+          if-no-files-found: error
